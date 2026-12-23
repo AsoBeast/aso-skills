@@ -16,6 +16,7 @@ const separator = ",";
 const wastedSpace = /\s,|,\s|^\s|\s$|\s{2}/;
 const wordBreak = /\s+/;
 const specialCharacter = /[^\p{L}\p{M}\p{N}]/u;
+const closingSymbols = /[+#]+(?=[^\p{L}\p{N}]*$)/u;
 const alphabetic = /[\p{Script=Latin}\p{Script=Cyrillic}\p{Script=Greek}]/u;
 
 const messages = {
@@ -67,14 +68,24 @@ const createLanguageRules = (isEnglishDraft) => ({
   singulars: (key) => (isEnglishDraft ? singularForms(key) : []),
 });
 
+const termKey = (word) => {
+  const key = wordKey(word);
+  return key && key + (word.match(closingSymbols)?.[0] ?? "");
+};
+
 const splitWords = (text) =>
   text
     .split(wordBreak)
-    .filter((word) => wordKey(word))
-    .map((word) => ({ word, key: wordKey(word) }));
+    .map((word) => ({ word, key: termKey(word) }))
+    .filter(({ key }) => key);
+
+const termsOf = (text) =>
+  splitWords(text).flatMap(({ word, key }) =>
+    key === wordKey(word) ? wordsOf(word) : [key],
+  );
 
 const keysOf = (text) =>
-  new Set([...splitWords(text).map(({ key }) => key), ...wordsOf(text)]);
+  new Set([...splitWords(text).map(({ key }) => key), ...termsOf(text)]);
 
 const checkLengths = (fields, issues) => {
   for (const [field, { characters, limit }] of Object.entries(fields)) {
@@ -115,11 +126,11 @@ const createKeywordRule = ({ name, subtitle, keywords, categories }, rules) => {
 
   return (key, usedKeys) => {
     if (!key) return "specialCharacters";
+    if (usedKeys.has(key)) return "duplicates";
     if (rules.isFiller(key)) return "fillerWords";
     if (nameKeys.has(key)) return "alreadyInName";
     if (subtitleKeys.has(key)) return "alreadyInSubtitle";
     if (categoryKeys.has(key)) return "alreadyInCategory";
-    if (usedKeys.has(key)) return "duplicates";
     return isPlural(key) ? "plurals" : null;
   };
 };
@@ -131,24 +142,26 @@ const cleanKeywords = (draft, rules, issues) => {
   const ruleFor = createKeywordRule(draft, rules);
   const usedKeys = new Set();
   const cleanEntry = (entry) => {
-    const words = [];
-    for (const word of entry.split(wordBreak).filter(Boolean)) {
-      const key = wordKey(word);
-      const rule = ruleFor(key, usedKeys);
-      if (rule) {
-        issues.add("keywords", rule, word);
-        continue;
-      }
+    const entryWords = entry.split(wordBreak).filter(Boolean);
+    const isPhrase = entryWords.length > 1;
+    const kept = new Map();
+    for (const word of entryWords) {
+      const key = termKey(word);
+      const rule = ruleFor(key, new Set([...usedKeys, ...kept.keys()]));
+      if (rule) issues.add("keywords", rule, word);
+      if (rule && !(isPhrase && rule === "fillerWords")) continue;
       if (specialCharacter.test(word)) {
         issues.add("keywords", "specialCharacters", word);
       }
-      words.push(word);
-      usedKeys.add(key);
+      kept.set(key, word);
     }
-    const keyword = words.join(" ");
-    if (!isTooShort(keyword)) return keyword;
-    issues.add("keywords", "tooShort", keyword);
-    return "";
+    const keyword = [...kept.values()].join(" ");
+    if (isTooShort(keyword)) {
+      issues.add("keywords", "tooShort", keyword);
+      return "";
+    }
+    for (const key of kept.keys()) usedKeys.add(key);
+    return keyword;
   };
   return draft.keywords
     .split(separator)
@@ -176,14 +189,18 @@ const createCoverage = ({ name, subtitle, keywords, categories }, rules) => {
     rules.singulars(word).some((singular) => covered.has(singular));
 
   return (phrase) => {
-    const phraseWords = wordsOf(phrase);
+    const phraseWords = termsOf(phrase);
     const distinctive = phraseWords.filter((word) => !rules.isFiller(word));
     const needed = distinctive.length > 0 ? distinctive : phraseWords;
     const missingWords = needed.filter((word) => !isCovered(word));
+    const ignoredWords = phraseWords.filter(
+      (word) => !needed.includes(word) && !isCovered(word),
+    );
     return {
       phrase,
       isCovered: needed.length > 0 && missingWords.length === 0,
       missingWords,
+      ignoredWords,
     };
   };
 };

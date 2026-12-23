@@ -87,12 +87,23 @@ test("shows which target phrases the draft covers", () => {
     targets: ["daily habit tracker", "the goal streak", "mood diary"],
   });
   assert.deepEqual(targets, [
-    { phrase: "daily habit tracker", isCovered: true, missingWords: [] },
-    { phrase: "the goal streak", isCovered: true, missingWords: [] },
+    {
+      phrase: "daily habit tracker",
+      isCovered: true,
+      missingWords: [],
+      ignoredWords: [],
+    },
+    {
+      phrase: "the goal streak",
+      isCovered: true,
+      missingWords: [],
+      ignoredWords: ["the"],
+    },
     {
       phrase: "mood diary",
       isCovered: false,
       missingWords: ["mood", "diary"],
+      ignoredWords: [],
     },
   ]);
 });
@@ -103,6 +114,7 @@ test("does not call a target made of filler words covered", () => {
     phrase: "best app",
     isCovered: false,
     missingWords: ["best", "app"],
+    ignoredWords: [],
   });
 });
 
@@ -138,4 +150,50 @@ test("finds a word repeated inside the name", () => {
   const issue = issueOf({ name: "Habit by Habit" }, "duplicates");
   assert.equal(issue.field, "name");
   assert.deepEqual(issue.words, ["Habit"]);
+});
+
+test("keeps a short word for the phrase that needs it", () => {
+  const { cleanedKeywords, issues } = check({ keywords: "ai,ai chat,mood" });
+  assert.equal(cleanedKeywords, "ai chat,mood");
+  assert.deepEqual(
+    issues.map(({ rule }) => rule),
+    ["tooShort"],
+  );
+});
+
+test("flags generic words inside a phrase without cutting them out", () => {
+  const fields = { keywords: "new york,new jersey,to do,best" };
+  assert.equal(check(fields).cleanedKeywords, "new york,jersey,to do");
+  assert.deepEqual(issueOf(fields, "fillerWords").words, [
+    "new",
+    "to",
+    "do",
+    "best",
+  ]);
+});
+
+test("names the generic words a covered target leaves out", () => {
+  const targets = ["new york", "york"];
+  assert.deepEqual(check({ keywords: "york", targets }).targets, [
+    {
+      phrase: "new york",
+      isCovered: true,
+      missingWords: [],
+      ignoredWords: ["new"],
+    },
+    { phrase: "york", isCovered: true, missingWords: [], ignoredWords: [] },
+  ]);
+  const [covered] = check({ keywords: "new york", targets }).targets;
+  assert.deepEqual(covered.ignoredWords, []);
+});
+
+test("tells apart words that differ only in a closing symbol", () => {
+  const fields = { keywords: "c++,c#,c++,#fun,fun" };
+  assert.equal(check(fields).cleanedKeywords, "c++,#fun");
+  assert.deepEqual(issueOf(fields, "tooShort").words, ["c#"]);
+  assert.deepEqual(issueOf(fields, "duplicates").words, ["c++", "fun"]);
+  const draft = { name: "C++: Learn", keywords: "c#", targets: ["learn c#"] };
+  assert.deepEqual(rulesOf(draft), ["specialCharacters", "tooShort"]);
+  const { targets } = check({ ...draft, keywords: "code" });
+  assert.deepEqual(targets[0].missingWords, ["c#"]);
 });
