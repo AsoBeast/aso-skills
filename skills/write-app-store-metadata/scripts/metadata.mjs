@@ -1,0 +1,261 @@
+import { usageError } from "./lib/errors.mjs";
+import {
+  countBytes,
+  countChars,
+  isFiller,
+  parseTerms,
+  singularForms,
+  wordKey,
+  wordsOf,
+} from "./lib/words.mjs";
+
+const limits = { name: 30, subtitle: 30, keywords: 100 };
+const genericWords = new Set(["game", "games"]);
+const minKeywordChars = 3;
+const separator = ",";
+const wastedSpace = /\s,|,\s|^\s|\s$|\s{2}/;
+const wordBreak = /\s+/;
+const specialCharacter = /[^\p{L}\p{M}\p{N}]/u;
+const alphabetic = /[\p{Script=Latin}\p{Script=Cyrillic}\p{Script=Greek}]/u;
+
+const messages = {
+  overLimit: "Longer than Apple allows for this field.",
+  overBytes:
+    "Within 100 characters but over 100 bytes. Apple's search guide says characters and App Store Connect Help says bytes, so confirm that App Store Connect accepts it.",
+  extraSpaces: "Apple asks for commas without spaces around them.",
+  emptyKeywords: "Two commas in a row, or a comma at either end, add nothing.",
+  tooShort: "Apple asks for keywords longer than two characters.",
+  specialCharacters:
+    "Apple advises against special characters unless they are part of the brand.",
+  fillerWords: "Apple advises against filler and generic words.",
+  alreadyInName: "Apple advises against repeating words from the app name.",
+  alreadyInSubtitle: "Apple advises against repeating words from the subtitle.",
+  alreadyInCategory: "Apple advises against repeating words from the category.",
+  duplicates: "A repeated word only uses characters.",
+  plurals: "Apple treats plurals of words already included as duplicates.",
+};
+
+const usage = `Usage: node check-metadata.mjs [--name <text>] [--subtitle <text>] [--keywords <list>] [--categories <list>] [--targets <list>] [--locale <code>]
+
+  --name        App name, ${limits.name} characters
+  --subtitle    Subtitle, ${limits.subtitle} characters
+  --keywords    Keyword field exactly as you would submit it, ${limits.keywords} characters
+  --categories  App Store categories separated by commas
+  --targets     Phrases the listing should cover, separated by commas
+  --locale      Language of the draft, en-US by default`;
+
+const createIssues = () => {
+  const issues = new Map();
+  return {
+    add: (field, rule, word) => {
+      const key = `${field} ${rule}`;
+      const issue = issues.get(key) ?? {
+        field,
+        rule,
+        message: messages[rule],
+        words: [],
+      };
+      if (word && !issue.words.includes(word)) issue.words.push(word);
+      issues.set(key, issue);
+    },
+    list: () => [...issues.values()],
+  };
+};
+
+const createLanguageRules = (isEnglishDraft) => ({
+  isFiller: (key) => isEnglishDraft && (isFiller(key) || genericWords.has(key)),
+  singulars: (key) => (isEnglishDraft ? singularForms(key) : []),
+});
+
+const splitWords = (text) =>
+  text
+    .split(wordBreak)
+    .filter((word) => wordKey(word))
+    .map((word) => ({ word, key: wordKey(word) }));
+
+const keysOf = (text) =>
+  new Set([...splitWords(text).map(({ key }) => key), ...wordsOf(text)]);
+
+const checkLengths = (fields, issues) => {
+  for (const [field, { characters, limit }] of Object.entries(fields)) {
+    if (characters > limit) issues.add(field, "overLimit");
+  }
+  const { characters, bytes, limit } = fields.keywords;
+  if (characters <= limit && bytes > limit) issues.add("keywords", "overBytes");
+};
+
+const checkVisibleText = ({ name, subtitle }, rules, issues) => {
+  const nameKeys = keysOf(name);
+  const visibleFields = { name, subtitle };
+  for (const [field, text] of Object.entries(visibleFields)) {
+    const seen = new Set();
+    for (const { word, key } of splitWords(text)) {
+      if (rules.isFiller(key)) continue;
+      if (seen.has(key)) issues.add(field, "duplicates", word);
+      else if (field === "subtitle" && nameKeys.has(key)) {
+        issues.add(field, "alreadyInName", word);
+      }
+      seen.add(key);
+    }
+  }
+};
+
+const createKeywordRule = ({ name, subtitle, keywords, categories }, rules) => {
+  const nameKeys = keysOf(name);
+  const subtitleKeys = keysOf(subtitle);
+  const categoryKeys = keysOf(categories.join(" "));
+  const listingKeys = new Set([...nameKeys, ...subtitleKeys, ...categoryKeys]);
+  const listingSingulars = new Set([...listingKeys].flatMap(rules.singulars));
+  const fieldKeys = keysOf(keywords.replaceAll(separator, " "));
+  const isPlural = (key) =>
+    listingSingulars.has(key) ||
+    rules
+      .singulars(key)
+      .some((singular) => listingKeys.has(singular) || fieldKeys.has(singular));
+
+  return (key, usedKeys) => {
+    if (!key) return "specialCharacters";
+    if (rules.isFiller(key)) return "fillerWords";
+    if (nameKeys.has(key)) return "alreadyInName";
+    if (subtitleKeys.has(key)) return "alreadyInSubtitle";
+    if (categoryKeys.has(key)) return "alreadyInCategory";
+    if (usedKeys.has(key)) return "duplicates";
+    return isPlural(key) ? "plurals" : null;
+  };
+};
+
+const isTooShort = (keyword) =>
+  countChars(keyword) < minKeywordChars && alphabetic.test(keyword);
+
+const cleanKeywords = (draft, rules, issues) => {
+  const ruleFor = createKeywordRule(draft, rules);
+  const usedKeys = new Set();
+  const cleanEntry = (entry) => {
+    const words = [];
+    for (const word of entry.split(wordBreak).filter(Boolean)) {
+      const key = wordKey(word);
+      const rule = ruleFor(key, usedKeys);
+      if (rule) {
+        issues.add("keywords", rule, word);
+        continue;
+      }
+      if (specialCharacter.test(word)) {
+        issues.add("keywords", "specialCharacters", word);
+      }
+      words.push(word);
+      usedKeys.add(key);
+    }
+    const keyword = words.join(" ");
+    if (!isTooShort(keyword)) return keyword;
+    issues.add("keywords", "tooShort", keyword);
+    return "";
+  };
+  return draft.keywords
+    .split(separator)
+    .map(cleanEntry)
+    .filter(Boolean)
+    .join(separator);
+};
+
+const checkSeparators = (keywords, issues) => {
+  if (!keywords.trim()) return;
+  if (wastedSpace.test(keywords)) issues.add("keywords", "extraSpaces");
+  if (keywords.split(separator).some((entry) => !entry.trim())) {
+    issues.add("keywords", "emptyKeywords");
+  }
+};
+
+const createCoverage = ({ name, subtitle, keywords, categories }, rules) => {
+  const keywordText = keywords.replaceAll(separator, " ");
+  const words = [
+    ...keysOf([name, subtitle, keywordText, ...categories].join(" ")),
+  ];
+  const covered = new Set([...words, ...words.flatMap(rules.singulars)]);
+  const isCovered = (word) =>
+    covered.has(word) ||
+    rules.singulars(word).some((singular) => covered.has(singular));
+
+  return (phrase) => {
+    const phraseWords = wordsOf(phrase);
+    const distinctive = phraseWords.filter((word) => !rules.isFiller(word));
+    const needed = distinctive.length > 0 ? distinctive : phraseWords;
+    const missingWords = needed.filter((word) => !isCovered(word));
+    return {
+      phrase,
+      isCovered: needed.length > 0 && missingWords.length === 0,
+      missingWords,
+    };
+  };
+};
+
+const measure = (text, limit) => ({
+  characters: countChars(text),
+  bytes: countBytes(text),
+  limit,
+});
+
+export const checkMetadata = ({
+  name,
+  subtitle,
+  keywords,
+  categories = [],
+  targets = [],
+  locale = "en-US",
+}) => {
+  const isEnglishDraft = new Intl.Locale(locale).language === "en";
+  const rules = createLanguageRules(isEnglishDraft);
+  const draft = { name, subtitle, keywords, categories };
+  const fields = {
+    name: measure(name, limits.name),
+    subtitle: measure(subtitle, limits.subtitle),
+    keywords: measure(keywords, limits.keywords),
+  };
+  const issues = createIssues();
+  checkLengths(fields, issues);
+  checkVisibleText(draft, rules, issues);
+  checkSeparators(keywords, issues);
+  const cleanedKeywords = cleanKeywords(draft, rules, issues);
+  return {
+    fields,
+    issues: issues.list(),
+    cleanedKeywords,
+    cleanedCharacters: countChars(cleanedKeywords),
+    languageRules: isEnglishDraft ? "english" : "skipped",
+    targets: targets.map(createCoverage(draft, rules)),
+  };
+};
+
+const parseLocale = (locale = "en-US") => {
+  try {
+    return new Intl.Locale(locale).toString();
+  } catch {
+    throw usageError(
+      `"${locale}" is not a language code such as en-US, de-DE or ja.`,
+    );
+  }
+};
+
+export const metadataCommand = {
+  usage,
+  options: {
+    name: { type: "string", default: "" },
+    subtitle: { type: "string", default: "" },
+    keywords: { type: "string", default: "" },
+    categories: { type: "string" },
+    targets: { type: "string" },
+    locale: { type: "string" },
+  },
+  run: ({ name = "", subtitle = "", keywords = "", ...values }) => {
+    if (![name, subtitle, keywords].some((text) => text.trim())) {
+      throw usageError("Pass --name, --subtitle or --keywords.");
+    }
+    return checkMetadata({
+      name: name.trim(),
+      subtitle: subtitle.trim(),
+      keywords,
+      categories: parseTerms(values.categories),
+      targets: parseTerms(values.targets),
+      locale: parseLocale(values.locale),
+    });
+  },
+};
