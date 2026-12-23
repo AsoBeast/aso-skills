@@ -197,3 +197,16 @@ test("tells apart words that differ only in a closing symbol", () => {
   const { targets } = check({ ...draft, keywords: "code" });
   assert.deepEqual(targets[0].missingWords, ["c#"]);
 });
+
+test("flags the developer name, which people can already search", () => {
+  const fields = { keywords: "garden,labs,mood", developer: "Garden Labs" };
+  assert.equal(check(fields).cleanedKeywords, "mood");
+  assert.deepEqual(issueOf(fields, "alreadyInDeveloper").words, [
+    "garden",
+    "labs",
+  ]);
+  assert.deepEqual(
+    check({ ...fields, targets: ["garden mood"] }).targets[0].missingWords,
+    [],
+  );
+});

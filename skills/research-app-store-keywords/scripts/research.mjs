@@ -25,7 +25,9 @@ const usage = `Usage: node research-keywords.mjs --keywords <list> [--app <app>]
 
   --keywords  Up to 30 keywords separated by commas
   --app       App Store link, numeric app ID or bundle ID, to add its positions
-  --country   Two letter storefront, taken from the link or us by default`;
+  --country   Two letter storefront, taken from the link or us by default
+
+Example: node scripts/research-keywords.mjs --keywords "habit tracker,routine planner"`;
 
 const median = (values) => {
   if (values.length === 0) return null;

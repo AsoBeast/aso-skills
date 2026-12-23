@@ -21,7 +21,9 @@ const usage = `Usage: node audit-listing.mjs --app <app> [--compare <apps>] [--c
 
   --app      App Store link, numeric app ID or bundle ID
   --compare  Up to ${maxCompetitors} competitor links or IDs separated by commas
-  --country  Two letter storefront, taken from the link or us by default`;
+  --country  Two letter storefront, taken from the link or us by default
+
+Example: node scripts/audit-listing.mjs --app 324684580 --compare 1108187390`;
 
 const sum = (values) => values.reduce((total, value) => total + value, 0);
 const roundToTenth = (value) => Math.round(value * 10) / 10;

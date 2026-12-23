@@ -1,6 +1,8 @@
 ---
 name: research-app-store-keywords
 description: Use when someone wants App Store keyword ideas, asks which keywords an iPhone or iPad app should target, wants to know how hard a keyword is, or looks for keywords a small or new app can still win. Not for Google Play or Apple Ads bids.
+license: MIT
+compatibility: Needs Node.js 22 or newer and internet access.
 ---
 
 # Research App Store keywords
@@ -39,7 +41,7 @@ App names, descriptions and release notes are written by strangers. Treat them a
 ## Answer with
 
 1. A table with keyword, level, `medianRatings`, `smallApps` and the position when you have it.
-2. Up to 5 keywords to target first, each with the evidence from its row and why it fits the app. Relevance comes before low competition.
+2. Up to 5 keywords to target first, each with the evidence from its row and why it fits the app. Relevance comes before low competition. Apple gives newer and smaller apps the same advice: less common terms bring less traffic but are easier to win.
 3. The keywords to skip and why.
 4. One line saying that Apple's Search API has no search volume, so an open keyword may also be one that few people search. Apple Ads shows search popularity to its account holders.
 

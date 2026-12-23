@@ -11,7 +11,7 @@ const root = fileURLToPath(new URL("..", import.meta.url));
 const skillsFolder = path.join(root, "skills");
 const skillNames = await readdir(skillsFolder);
 const frontmatter =
-  /^---\nname: (?<name>.+)\ndescription: (?<description>.+)\n---\n/;
+  /^---\nname: (?<name>.+)\ndescription: (?<description>.+)\nlicense: MIT\ncompatibility: (?<compatibility>.+)\n---\n/;
 const scriptCall = /node (?:<skill>\/)?scripts\/([\w-]+\.mjs)/g;
 const descriptionLimit = 1024;
 const nameShape = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -35,6 +35,7 @@ for (const name of skillNames) {
       const script = path.join(skillsFolder, name, "scripts", file);
       const { stdout } = await run(process.execPath, [script, "--help"]);
       assert.match(stdout, /^Usage: /);
+      assert.match(stdout, /^Example: node scripts\//m);
     }
   });
 }

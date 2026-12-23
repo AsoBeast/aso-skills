@@ -1,6 +1,8 @@
 ---
 name: review-asobeast-week
 description: Use when someone who tracks apps in AsoBeast asks for a weekly ASO review, what changed in their rankings, whether a listing update worked, or what to do next. Needs the AsoBeast MCP server to be connected.
+license: MIT
+compatibility: Needs the AsoBeast MCP server.
 ---
 
 # Review the week in AsoBeast

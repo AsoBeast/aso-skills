@@ -165,3 +165,21 @@ test("fills missing fields with empty values", async () => {
   assert.deepEqual(app.languages, []);
   assert.equal(app.isIpadOnly, false);
 });
+
+test("links the icon and the screenshots that search results show", async () => {
+  const lookup = async (overrides) => {
+    const { client } = clientWith(() => appleResults([appRecord(overrides)]));
+    return client.lookup({ id: "1" }, "us");
+  };
+  const app = await lookup({
+    artworkUrl512: "icon",
+    screenshotUrls: ["a", "b", "c", "d"],
+  });
+  assert.equal(app.iconUrl, "icon");
+  assert.deepEqual(app.firstScreenshotUrls, ["a", "b", "c"]);
+  const ipadApp = await lookup({
+    screenshotUrls: [],
+    ipadScreenshotUrls: ["x"],
+  });
+  assert.deepEqual(ipadApp.firstScreenshotUrls, ["x"]);
+});

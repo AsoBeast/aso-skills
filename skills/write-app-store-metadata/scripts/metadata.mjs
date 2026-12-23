@@ -32,18 +32,23 @@ const messages = {
   alreadyInName: "Apple advises against repeating words from the app name.",
   alreadyInSubtitle: "Apple advises against repeating words from the subtitle.",
   alreadyInCategory: "Apple advises against repeating words from the category.",
+  alreadyInDeveloper:
+    "Apple already makes the app searchable by its company name.",
   duplicates: "A repeated word only uses characters.",
   plurals: "Apple treats plurals of words already included as duplicates.",
 };
 
-const usage = `Usage: node check-metadata.mjs [--name <text>] [--subtitle <text>] [--keywords <list>] [--categories <list>] [--targets <list>] [--locale <code>]
+const usage = `Usage: node check-metadata.mjs [--name <text>] [--subtitle <text>] [--keywords <list>] [--categories <list>] [--developer <name>] [--targets <list>] [--locale <code>]
 
   --name        App name, ${limits.name} characters
   --subtitle    Subtitle, ${limits.subtitle} characters
   --keywords    Keyword field exactly as you would submit it, ${limits.keywords} characters
   --categories  App Store categories separated by commas
+  --developer   Developer name shown on the App Store
   --targets     Phrases the listing should cover, separated by commas
-  --locale      Language of the draft, en-US by default`;
+  --locale      Language of the draft, en-US by default
+
+Example: node scripts/check-metadata.mjs --name "Habit Garden" --keywords "streak,planner"`;
 
 const createIssues = () => {
   const issues = new Map();
@@ -111,10 +116,14 @@ const checkVisibleText = ({ name, subtitle }, rules, issues) => {
   }
 };
 
-const createKeywordRule = ({ name, subtitle, keywords, categories }, rules) => {
+const createKeywordRule = (
+  { name, subtitle, keywords, categories, developer },
+  rules,
+) => {
   const nameKeys = keysOf(name);
   const subtitleKeys = keysOf(subtitle);
   const categoryKeys = keysOf(categories.join(" "));
+  const developerKeys = keysOf(developer);
   const listingKeys = new Set([...nameKeys, ...subtitleKeys, ...categoryKeys]);
   const listingSingulars = new Set([...listingKeys].flatMap(rules.singulars));
   const fieldKeys = keysOf(keywords.replaceAll(separator, " "));
@@ -131,6 +140,7 @@ const createKeywordRule = ({ name, subtitle, keywords, categories }, rules) => {
     if (nameKeys.has(key)) return "alreadyInName";
     if (subtitleKeys.has(key)) return "alreadyInSubtitle";
     if (categoryKeys.has(key)) return "alreadyInCategory";
+    if (developerKeys.has(key)) return "alreadyInDeveloper";
     return isPlural(key) ? "plurals" : null;
   };
 };
@@ -178,10 +188,13 @@ const checkSeparators = (keywords, issues) => {
   }
 };
 
-const createCoverage = ({ name, subtitle, keywords, categories }, rules) => {
+const createCoverage = (draft, rules) => {
+  const { name, subtitle, keywords, categories, developer } = draft;
   const keywordText = keywords.replaceAll(separator, " ");
   const words = [
-    ...keysOf([name, subtitle, keywordText, ...categories].join(" ")),
+    ...keysOf(
+      [name, subtitle, keywordText, developer, ...categories].join(" "),
+    ),
   ];
   const covered = new Set([...words, ...words.flatMap(rules.singulars)]);
   const isCovered = (word) =>
@@ -216,12 +229,13 @@ export const checkMetadata = ({
   subtitle,
   keywords,
   categories = [],
+  developer = "",
   targets = [],
   locale = "en-US",
 }) => {
   const isEnglishDraft = new Intl.Locale(locale).language === "en";
   const rules = createLanguageRules(isEnglishDraft);
-  const draft = { name, subtitle, keywords, categories };
+  const draft = { name, subtitle, keywords, categories, developer };
   const fields = {
     name: measure(name, limits.name),
     subtitle: measure(subtitle, limits.subtitle),
@@ -259,6 +273,7 @@ export const metadataCommand = {
     subtitle: { type: "string", default: "" },
     keywords: { type: "string", default: "" },
     categories: { type: "string" },
+    developer: { type: "string" },
     targets: { type: "string" },
     locale: { type: "string" },
   },
@@ -271,6 +286,7 @@ export const metadataCommand = {
       subtitle: subtitle.trim(),
       keywords,
       categories: parseTerms(values.categories),
+      developer: values.developer,
       targets: parseTerms(values.targets),
       locale: parseLocale(values.locale),
     });

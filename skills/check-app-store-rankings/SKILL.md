@@ -1,6 +1,8 @@
 ---
 name: check-app-store-rankings
 description: Use when someone asks where an iPhone or iPad app ranks in App Store search, which keywords it ranks for, why people cannot find it in search, or how its position compares with other apps for a keyword. Not for Google Play.
+license: MIT
+compatibility: Needs Node.js 22 or newer and internet access.
 ---
 
 # Check App Store rankings

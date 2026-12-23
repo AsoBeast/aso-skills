@@ -25,7 +25,7 @@ export const execute = async (
       return exitCodes.success;
     }
     const result = await command.run(values, { report, ...services });
-    stdout.write(`${JSON.stringify(result, null, 2)}\n`);
+    stdout.write(`${JSON.stringify(result)}\n`);
     return exitCodes.success;
   } catch (error) {
     if (error.name !== "SkillError") throw error;

@@ -11,6 +11,7 @@ const bundleId = /^[a-z\d-]+(?:\.[a-z\d-]+)+$/i;
 const linkShape = /^[a-z][a-z\d+.-]*:\/\/|\//i;
 const linkScheme = /^[a-z][a-z\d+.-]*:\/\//i;
 const appKind = "software";
+const screenshotsInSearch = 3;
 const requestGapMs = 3100;
 const requestTimeoutMs = 15_000;
 const rateLimitStatuses = new Set([403, 429]);
@@ -61,6 +62,12 @@ const withoutQuery = (address = "") => address.split("?", 1)[0];
 const runsOnlyOnIpad = (devices) =>
   devices.length > 0 && !devices.some((device) => device.startsWith("iPhone"));
 
+const firstScreenshots = ({ screenshotUrls = [], ipadScreenshotUrls = [] }) =>
+  (screenshotUrls.length > 0 ? screenshotUrls : ipadScreenshotUrls).slice(
+    0,
+    screenshotsInSearch,
+  );
+
 const toApp = (record) => ({
   id: String(record.trackId),
   name: record.trackName ?? "",
@@ -70,6 +77,8 @@ const toApp = (record) => ({
   genres: record.genres ?? [],
   screenshots: record.screenshotUrls?.length ?? 0,
   ipadScreenshots: record.ipadScreenshotUrls?.length ?? 0,
+  iconUrl: record.artworkUrl512 ?? "",
+  firstScreenshotUrls: firstScreenshots(record),
   isUniversal: record.features?.includes("iosUniversal") ?? false,
   isIpadOnly: runsOnlyOnIpad(record.supportedDevices ?? []),
   averageRating: record.averageUserRating ?? 0,

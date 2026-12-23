@@ -69,3 +69,8 @@ test("does not hide a programming error", async () => {
     TypeError,
   );
 });
+
+test("prints one line, so an assistant reads fewer characters", async () => {
+  const { stdout } = await runWith(() => ({ list: [1, 2] }), []);
+  assert.equal(stdout, '{"list":[1,2]}\n');
+});

@@ -17,7 +17,9 @@ const usage = `Usage: node check-rankings.mjs --app <app> --keywords <list> [--c
 
   --app       App Store link, numeric app ID or bundle ID
   --keywords  Up to 30 keywords separated by commas
-  --country   Two letter storefront, taken from the link or us by default`;
+  --country   Two letter storefront, taken from the link or us by default
+
+Example: node scripts/check-rankings.mjs --app 324684580 --keywords "music player,podcasts"`;
 
 const toResult = (search, appId) => {
   if (search.failure) return uncheckedResult(search);
