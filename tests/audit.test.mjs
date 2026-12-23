@@ -1,0 +1,201 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { SkillError } from "../src/errors.mjs";
+import {
+  auditCommand,
+  auditListing,
+} from "../skills/audit-app-store-listing/scripts/audit.mjs";
+
+const now = new Date("2026-12-24T00:00:00Z");
+const listing = (overrides = {}) => ({
+  id: "1",
+  name: "Habit Garden: Daily Tracker",
+  developer: "Garden Labs",
+  url: "u",
+  description:
+    "Build a habit that lasts and see how you grow every day.\n• Streaks\nLoved by 20,000+ users. Try it today and get the first week for free.",
+  genres: ["Productivity"],
+  screenshots: 8,
+  ipadScreenshots: 3,
+  isUniversal: true,
+  isIpadOnly: false,
+  averageRating: 4.8,
+  ratingCount: 100_000,
+  version: "2.1",
+  releasedAt: "2025-01-10T08:00:00Z",
+  updatedAt: "2026-12-20T08:00:00Z",
+  releaseNotes: "Streaks can now be paused while you are away on holiday.",
+  languages: Array.from({ length: 10 }, (_, index) => `L${index}`),
+  ...overrides,
+});
+const checkOf = (overrides, id) =>
+  auditListing(listing(overrides), now).checks.find((check) => check.id === id);
+
+test("scores a complete listing near the top with nothing to fix", () => {
+  const report = auditListing(listing(), now);
+  assert.ok(report.score >= 98);
+  assert.equal(report.grade, "A");
+  assert.deepEqual(report.fixes, []);
+});
+
+test("orders fixes by the points they return", () => {
+  const { fixes } = auditListing(
+    listing({ screenshots: 1, ratingCount: 0, updatedAt: "2024-01-01" }),
+    now,
+  );
+  const points = fixes.map(({ points }) => points);
+  assert.ok(points.length >= 3);
+  assert.deepEqual(
+    points,
+    points.toSorted((first, second) => second - first),
+  );
+});
+
+test("the score and the points still open add up to 100", () => {
+  const report = auditListing(listing({ screenshots: 0, name: "Go" }), now);
+  const open = report.checks.reduce((total, { points }) => total + points, 0);
+  assert.ok(Math.abs(report.score + open - 100) < 1.5);
+});
+
+test("does not judge English wording in another language", () => {
+  const report = auditListing(
+    listing({
+      description: "Baue Gewohnheiten auf und verfolge deine Ziele jeden Tag.",
+      releaseNotes: "Fehlerbehebungen und Verbesserungen für alle Geräte.",
+    }),
+    now,
+  );
+  const ids = report.checks.map(({ id }) => id);
+  assert.equal(ids.includes("descriptionCallToAction"), false);
+  assert.equal(ids.includes("descriptionSocialProof"), false);
+  assert.ok(report.notMeasured.includes("descriptionCallToAction"));
+  assert.ok(ids.includes("descriptionFormatting"));
+});
+
+test("never claims to have read the subtitle or keyword field", () => {
+  const { notMeasured } = auditListing(listing(), now);
+  assert.ok(notMeasured.includes("subtitle"));
+  assert.ok(notMeasured.includes("keywordField"));
+});
+
+test("skips the average of an app without ratings", () => {
+  assert.equal(
+    checkOf({ ratingCount: 0, averageRating: 0 }, "ratingAverage"),
+    undefined,
+  );
+  assert.equal(checkOf({ ratingCount: 0 }, "ratingCount").status, "fix");
+});
+
+test("counts iPad screenshots for an iPad only app", () => {
+  const ipadOnly = { isUniversal: false, isIpadOnly: true, screenshots: 0 };
+  assert.equal(
+    checkOf({ ...ipadOnly, ipadScreenshots: 8 }, "screenshots").status,
+    "good",
+  );
+  assert.equal(checkOf(ipadOnly, "ipadScreenshots"), undefined);
+});
+
+test("flags iPad screenshots missing from a universal app", () => {
+  assert.equal(
+    checkOf({ ipadScreenshots: 0 }, "ipadScreenshots").status,
+    "fix",
+  );
+});
+
+test("reports repeated words and trademark signs in the name", () => {
+  const check = checkOf({ name: "Habit™ Tracker Habit" }, "nameRepeats");
+  assert.match(check.detail, /habit/);
+  assert.match(check.detail, /™/);
+});
+
+test("handles an empty description, no release date and no languages", () => {
+  const report = auditListing(
+    listing({
+      description: "  ",
+      releaseNotes: "",
+      updatedAt: null,
+      languages: [],
+    }),
+    now,
+  );
+  assert.equal(
+    report.checks.find(({ id }) => id === "descriptionOpening").status,
+    "fix",
+  );
+  assert.ok(report.notMeasured.includes("lastUpdate"));
+  assert.ok(report.notMeasured.includes("languages"));
+  assert.ok(Number.isInteger(report.score));
+});
+
+test("treats a release date in the future as today", () => {
+  assert.equal(
+    checkOf({ updatedAt: "2027-01-05T00:00:00Z" }, "lastUpdate").status,
+    "good",
+  );
+});
+
+const runAudit = (values, lookup) =>
+  auditCommand.run(values, { now, report: () => {}, client: { lookup } });
+
+test("compares with competitors and names the ones it could not read", async () => {
+  const report = await runAudit(
+    { app: "1", compare: "2, 3" },
+    async ({ id }) => {
+      if (id === "3") throw new SkillError("app_not_found", "missing");
+      return listing({ id });
+    },
+  );
+  assert.deepEqual(
+    report.competitors.map(({ app, error }) => app?.id ?? error.code),
+    ["2", "app_not_found"],
+  );
+});
+
+test("rejects comparing an app with itself or with too many apps", async () => {
+  const lookup = async ({ id }) => listing({ id });
+  const usage = (error) => error.code === "usage";
+  await assert.rejects(runAudit({ app: "1", compare: "1" }, lookup), usage);
+  await assert.rejects(
+    runAudit({ app: "1", compare: "2,3,4,5,6,7" }, lookup),
+    usage,
+  );
+});
+
+test("stops when Apple does not answer for the audited app", async () => {
+  await assert.rejects(
+    runAudit({ app: "1" }, async () => {
+      throw new SkillError("unavailable", "down");
+    }),
+    (error) => error.code === "unavailable",
+  );
+});
+
+test("accepts a full Japanese sentence that needs few characters", () => {
+  const japanese = {
+    description: "いい人生は、いい習慣から。\n毎日の記録を続けよう。",
+    releaseNotes: "記録画面の表示を速くし、通知の不具合を直しました。",
+  };
+  assert.equal(checkOf(japanese, "descriptionOpening").status, "good");
+  assert.equal(checkOf(japanese, "releaseNotes").status, "good");
+});
+
+test("stops asking about competitors once Apple limits requests", async () => {
+  const asked = [];
+  const { competitors } = await runAudit(
+    { app: "1", compare: "2,3,4" },
+    async ({ id }) => {
+      asked.push(id);
+      if (id === "2") throw new SkillError("rate_limited", "wait");
+      return listing({ id });
+    },
+  );
+  assert.deepEqual(asked, ["1", "2"]);
+  assert.deepEqual(
+    competitors.map(({ reference, error }) => [reference.id, error.code]),
+    [
+      ["2", "rate_limited"],
+      ["3", "rate_limited"],
+      ["4", "rate_limited"],
+    ],
+  );
+});
