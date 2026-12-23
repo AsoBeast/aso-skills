@@ -1,0 +1,23 @@
+{
+  "name": "aso-skills",
+  "version": "1.0.0",
+  "private": true,
+  "description": "App Store Optimization skills for AI coding assistants",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "sync": "node tools/sync.mjs",
+    "test": "node --test",
+    "check": "node tools/sync.mjs --check && eslint . && prettier --check .",
+    "fix": "eslint --fix . && prettier --write ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
+    "prettier": "^3.10.3"
+  }
+}
