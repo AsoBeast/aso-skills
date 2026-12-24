@@ -19,7 +19,7 @@ Measures who holds the top 10 for each keyword, from Apple's public Search API. 
 node scripts/research-keywords.mjs --keywords "habit tracker,routine planner" --app 324684580 --country us
 ```
 
-`--app` is optional and adds the app's position. A keyword takes about 3 seconds, so allow the command at least three minutes for 30 keywords and never run two at once.
+`--app` is optional and adds the app's position. A keyword takes about 3 seconds, so allow the command at least three minutes for 30 keywords and never run two at once. For more than 20 keywords, add `--output` with a file in a temporary folder and read that file, because the result is too long to print whole.
 
 4. Look at `nameIdeas`, the phrases that at least three apps in these results use in their names. Drop brand names, pick the relevant ones and run a second round with them.
 
@@ -34,7 +34,9 @@ node scripts/research-keywords.mjs --keywords "habit tracker,routine planner" --
 | `mixed`   | Everything in between                                         |
 | `unclear` | No results, or none of the 10 mentions the keyword            |
 
-When the first app is named exactly like the keyword and `appsWithKeywordInName` is 1 or 2, people are probably searching for that app. Skip the keyword even when the level is `open`.
+When the first app is named exactly like the keyword and `appsWithKeywordInName` is 1 or 2, people are probably searching for that app. Skip the keyword even when the level is `open`, unless that app is yours.
+
+With a `resultCount` under 10, few apps match at all. Give the numbers, not the level.
 
 The levels are a rule of thumb for large storefronts. Ratings are counted per country, so in a small country look at the numbers and not at the level.
 

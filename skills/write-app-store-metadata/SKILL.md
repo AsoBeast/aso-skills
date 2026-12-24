@@ -1,6 +1,6 @@
 ---
 name: write-app-store-metadata
-description: Use when someone writes, shortens or checks an App Store app name, subtitle or keyword field, asks what to put in the 100 character keyword field, wants a listing draft that covers target keywords, or writes promotional text, release notes or an in-app event. Not for Google Play.
+description: Use when someone writes, shortens or checks an App Store app name, subtitle or keyword field, asks what to put in the 100 character keyword field, wants a listing draft that covers target keywords, or writes promotional text, release notes, screenshot captions or an in-app event. Not for Google Play.
 license: MIT
 compatibility: Needs Node.js 22 or newer.
 ---
@@ -29,6 +29,7 @@ node scripts/check-metadata.mjs --name "Habit Garden: Daily Tracker" --subtitle 
 ## Read the result
 
 - `cleanedKeywords` is the field without the wasted words. Generic words inside a phrase are flagged but kept, because "new" matters in "new york" and "app" does not in "habit app". Decide each one.
+- A `tooShort` keyword such as `ai` or `tv` is flagged and kept. Apple's help asks for keywords longer than two characters, so say that and let the person decide.
 - `targets[].isCovered` means that every word of the phrase appears in the draft, except the generic words listed in `ignoredWords`. It does not mean that the app will rank for it.
 - `overBytes` appears because Apple's own pages disagree. Its search guide says 100 characters and App Store Connect Help says 100 bytes. Ask the person to confirm in App Store Connect.
 - `languageRules: "skipped"` means that filler and plural rules were not applied, because they fit English only.
@@ -44,6 +45,10 @@ node scripts/check-texts.mjs --promotional-text "Plan your new year in five minu
 - **Promotional text, 170 characters:** what is new or timely now. It can change without a new version.
 - **What's New, 4000 characters:** the change people will notice first, then the rest. "Bug fixes" alone tells them nothing.
 - **In-app event:** the name in title case is the name of the event, not a call to action. The short description is for the card and the long one for the details page. Apple rejects events that name a price. The script finds common ways to write one, so read the text yourself too. When people must pay to take part, tell the person to mark in App Store Connect that a purchase is required.
+
+## Screenshot captions
+
+Write one benefit per screenshot, in a few words that can be read at thumbnail size. The first three appear in search results, so they carry the message. Apple does not say that it reads captions for search, so do not promise that keywords in them help rankings.
 
 ## Rules for the draft
 

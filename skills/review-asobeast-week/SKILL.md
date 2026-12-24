@@ -11,7 +11,7 @@ Turns the history an AsoBeast workspace already holds into one short report. It 
 
 ## Check the connection first
 
-Look for the AsoBeast MCP tools, such as `portfolio` and `list_actions`. When they are missing, stop and say that this review needs an AsoBeast workspace connected as described at https://docs.asobeast.com/mcp/setup. Do not rebuild a week of history from guesses or from one search.
+Look for the AsoBeast MCP tools, such as `portfolio` and `list_actions`. When they are missing, stop and say that this review needs an AsoBeast workspace connected as described at https://docs.asobeast.com/mcp/setup. Do not rebuild a week of history from guesses or from one search. When the public skills of this pack are installed, offer today's positions and the newest reviews through them instead.
 
 ## Steps
 
@@ -23,6 +23,7 @@ Look for the AsoBeast MCP tools, such as `portfolio` and `list_actions`. When th
    - `serp_movers(appId, days: 7)` lists apps that are new in the results of a keyword. An empty list means no new apps, not that nothing moved.
    - `change_impact(appId, days: 28)` shows what followed each listing change.
    - `alert_events(appId, since)` lists the week's alerts, including what competitors did.
+   - `ratings_history(appId, from, to)` shows whether the rating or the number of ratings moved.
 4. Call `actions_summary` and `list_actions(status: ["OPEN"])`, then `get_action(actionId)` for the action you want to put first.
 5. Call `workspace_reviews(from, replyState: ["needs_reply", "updated"], sort: "lowest", limit: 10)` with the date of 7 days ago for reviews that need an answer. `counts` holds the total, because the list is only the first page. Nothing here can post a reply.
 
@@ -39,7 +40,7 @@ Dates are UTC and written as `YYYY-MM-DD`.
 ## Answer with
 
 1. One sentence on how the week went.
-2. A table with app, store, visibility now and its seven day change.
+2. A table with app, store, visibility now and its seven day change, and the rating when it moved.
 3. Up to 5 keyword moves that matter, with both positions and the likely reason.
 4. **Do this first:** one action with its evidence.
 5. How many reviews wait for an answer, and the lowest rated ones.

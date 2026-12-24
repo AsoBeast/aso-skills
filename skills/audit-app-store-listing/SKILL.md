@@ -33,7 +33,8 @@ This takes the first 5 other apps for one keyword and adds `keyword.position`, t
 
 - `score` weighs name, screenshots, ratings, description and freshness. It measures how complete the page is, not how the app ranks or converts.
 - `fixes` is ordered by the `points` each one returns. A check in `checks` with the status `good` can still hold a few points, so a page can lose points without a fix.
-- `notMeasured` lists what the audit could not judge. Apple does not publish the subtitle or the keyword field here, and wording checks run only on English text.
+- `notMeasured` lists what the audit could not judge. Apple does not publish the subtitle or the keyword field here, and wording checks run only on English text. `screenshots` in this list means that Apple's API returned none, not that the page has none.
+- The `languages` check counts the languages of the app itself. Translations of the listing are a job for the `localize-app-store-listing` skill, when it is installed.
 - `app.firstScreenshotUrls` are the images people see in search results, and `app.iconUrl` is the icon.
 - `competitors` holds the same facts and score per app, or an `error` for an app Apple did not return.
 
