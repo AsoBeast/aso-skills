@@ -26,7 +26,7 @@ const withOutputHelp = (usage) => {
 const outputError = (path) =>
   new SkillError(
     "output_failed",
-    `Could not write ${path}. Check that its folder exists.`,
+    `Could not write ${path}. Check that its folder exists and that the path names a file.`,
   );
 const requireFolder = async (file, checkFolder) => {
   const path = resolve(file);
@@ -79,6 +79,7 @@ export const execute = async (
       stdout.write(`${withOutputHelp(command.usage)}\n`);
       return exitCodes.success;
     }
+    if (output === "") throw usageError("Pass a file name to --output.");
     if (output) await requireFolder(output, checkFolder);
     const result = await command.run(values, { report, ...services });
     const shown = output ? await saveResult(result, output, save) : result;

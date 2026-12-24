@@ -113,6 +113,15 @@ test("stops before the work when the folder of the output file is missing", asyn
   assert.equal(JSON.parse(result.stderr).error.code, "output_failed");
 });
 
+test("asks for a file name when --output is empty", async () => {
+  const result = await runWith(
+    () => assert.fail("ran the command"),
+    ["--output", ""],
+  );
+  assert.equal(result.exitCode, 2);
+  assert.match(JSON.parse(result.stderr).error.message, /file name/);
+});
+
 test("does not pass its own options on to the command", async () => {
   const seen = [];
   await runWith(
