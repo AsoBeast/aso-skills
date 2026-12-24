@@ -15,7 +15,7 @@ Look for the AsoBeast MCP tools, such as `list_apps` and `compare_rankings`. Whe
 
 ## Steps
 
-Call `list_apps` for the app id. Agree on the market and two days: one before the drop and one after it. Without dates, compare today with 7 days ago. Dates are UTC and written as `YYYY-MM-DD`.
+Call `list_apps` for the app id. Agree on the market, as a lowercase code such as `us`, and two days: one before the drop and one after it. Without dates, compare today with 7 days ago. Dates are UTC and written as `YYYY-MM-DD`.
 
 Work in this order, because each step can end the search:
 
@@ -30,7 +30,8 @@ Work in this order, because each step can end the search:
 
 - A `null` position with a depth means checked and not found that deep. Write it with its depth, such as ">30", not as "gone". In `compare_rankings`, `null` without a depth means no check near that day, so it is not a loss.
 - `resultCount: 0` means that the store listed no apps for that search. That is not a drop of the app.
-- `from.day: null` means that the app has no check that early. An app added this week has no drop to explain yet, so say that.
+- `from.day: null` means no check that early in this market. With `keywords: 0`, the app tracks nothing there, so ask for another market. Otherwise the app or its keywords are new, and there is no drop to explain yet.
+- When no position moved between the two days, say so. Then look back 30 days and name the day of the last real fall. A visibility change without a moved position comes from new popularity scores.
 - `isNew` marks a keyword added after the first day. It has nothing to compare with.
 - `visibility_history(appId, from, to, country)` is calculated over the keywords tracked today, so adding or removing keywords changes its past. Never explain a drop from it alone.
 - `status: "thin"` in `peer_comparison` means too few keywords to judge the market. Say so and lean on step 5.
