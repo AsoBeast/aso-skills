@@ -1,7 +1,7 @@
 import { checks, factorWeights } from "./checks.mjs";
 import { parseAppReference } from "./lib/apple.mjs";
 import { usageError } from "./lib/errors.mjs";
-import { parseCountry } from "./lib/keywords.mjs";
+import { parseCountry, parseKeywords, positionOf } from "./lib/keywords.mjs";
 import { countChars, parseTerms } from "./lib/words.mjs";
 
 const maxCompetitors = 5;
@@ -17,10 +17,11 @@ const gradeBands = [
   { min: 0, grade: "F" },
 ];
 
-const usage = `Usage: node audit-listing.mjs --app <app> [--compare <apps>] [--country <code>]
+const usage = `Usage: node audit-listing.mjs --app <app> [--compare <apps> | --keyword <keyword>] [--country <code>]
 
   --app      App Store link, numeric app ID or bundle ID
   --compare  Up to ${maxCompetitors} competitor links or IDs separated by commas
+  --keyword  Compare with the first ${maxCompetitors} other apps in the results for this keyword
   --country  Two letter storefront, taken from the link or us by default
 
 Example: node scripts/audit-listing.mjs --app 324684580 --compare 1108187390`;
@@ -93,14 +94,18 @@ const factsOf = ({ description, releaseNotes, languages, ...facts }) => ({
   languages: languages.length,
 });
 
+const summarizeCompetitor = (competitor, now) => {
+  const { score, grade } = auditListing(competitor, now);
+  return { app: factsOf(competitor), score, grade };
+};
+
 const auditCompetitor = async (reference, app, { client, country, now }) => {
   try {
     const competitor = await client.lookup(reference, country);
     if (competitor.id === app.id) {
       throw usageError("--compare holds the audited app. Name other apps.");
     }
-    const { score, grade } = auditListing(competitor, now);
-    return { app: factsOf(competitor), score, grade };
+    return summarizeCompetitor(competitor, now);
   } catch (error) {
     if (error.name !== "SkillError" || error.code === "usage") throw error;
     const { code, message } = error;
@@ -122,6 +127,24 @@ const auditCompetitors = async (references, app, { report, ...services }) => {
   return audited;
 };
 
+const auditTopApps = async (keyword, app, { client, country, now }) => {
+  const { id, isIpadOnly } = app;
+  const apps = await client.search(keyword, country, { isIpadOnly });
+  return {
+    keyword: { text: keyword, position: positionOf(apps, id) },
+    competitors: apps
+      .filter((competitor) => competitor.id !== id)
+      .slice(0, maxCompetitors)
+      .map((competitor) => summarizeCompetitor(competitor, now)),
+  };
+};
+
+const parseKeyword = (text) => {
+  const [keyword, ...others] = parseKeywords(text);
+  if (others.length > 0) throw usageError("--keyword takes one keyword.");
+  return keyword;
+};
+
 const parseCompetitors = (text) => {
   const references = parseTerms(text).map(parseAppReference);
   const byApp = new Map(
@@ -138,6 +161,7 @@ export const auditCommand = {
   options: {
     app: { type: "string" },
     compare: { type: "string" },
+    keyword: { type: "string" },
     country: { type: "string" },
   },
   run: async (values, { client, report, now = new Date() }) => {
@@ -146,20 +170,23 @@ export const auditCommand = {
     if (competitors.length > maxCompetitors) {
       throw usageError(`Compare at most ${maxCompetitors} apps at a time.`);
     }
+    if (values.compare && values.keyword !== undefined) {
+      throw usageError("Pass --compare or --keyword, not both.");
+    }
+    const keyword =
+      values.keyword === undefined ? null : parseKeyword(values.keyword);
     const country = parseCountry(values.country, reference.country);
     const app = await client.lookup(reference, country);
-    const audited = await auditCompetitors(competitors, app, {
-      client,
-      report,
-      country,
-      now,
-    });
+    const services = { client, report, country, now };
+    const comparison = keyword
+      ? await auditTopApps(keyword, app, services)
+      : { competitors: await auditCompetitors(competitors, app, services) };
     return {
       app: factsOf(app),
       country,
       checkedAt: now.toISOString(),
       ...auditListing(app, now),
-      ...(audited.length > 0 && { competitors: audited }),
+      ...((keyword || competitors.length > 0) && comparison),
     };
   },
 };
