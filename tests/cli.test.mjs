@@ -107,18 +107,28 @@ test("reports a file it could not write", async () => {
 });
 
 test("stops before the work when the folder of the output file is missing", async () => {
-  const checked = [];
+  const asked = [];
   const result = await runWith(
     () => assert.fail("ran the command"),
     ["--output", "missing/result.json"],
     {
-      checkFolder: async (folder) => {
-        checked.push(folder);
-        throw new Error("ENOENT");
+      isFolder: async (path) => {
+        asked.push(path);
+        return false;
       },
     },
   );
-  assert.deepEqual(checked, [resolve("missing")]);
+  assert.deepEqual(asked, [resolve("missing")]);
+  assert.equal(result.exitCode, 1);
+  assert.equal(JSON.parse(result.stderr).error.code, "output_failed");
+});
+
+test("stops before the work when --output names a folder", async () => {
+  const result = await runWith(
+    () => assert.fail("ran the command"),
+    ["--output", "reports"],
+    { isFolder: async () => true },
+  );
   assert.equal(result.exitCode, 1);
   assert.equal(JSON.parse(result.stderr).error.code, "output_failed");
 });

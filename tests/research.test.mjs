@@ -111,6 +111,17 @@ test("does not join words across punctuation or learn from loose matches", async
   );
 });
 
+test("suggests no pieces of Chinese, Japanese or Korean words", async () => {
+  const { nameIdeas } = await research({
+    習慣: [
+      listed(1, "習慣 ルーティン管理 Planner", 1),
+      listed(2, "習慣 朝のルーティン Planner", 1),
+      listed(3, "習慣 ルーティンタイマー Planner", 1),
+    ],
+  });
+  assert.deepEqual(nameIdeas, [{ phrase: "planner", apps: 3 }]);
+});
+
 test("one small app keeps a keyword out of the strong level", async () => {
   const { results } = await research({
     habit: [...topTen(50_000).slice(1), listed(20, "Habit Tracker", 5)],

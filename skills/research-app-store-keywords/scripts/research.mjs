@@ -10,7 +10,7 @@ import {
   topAppsCount,
   uncheckedResult,
 } from "./lib/keywords.mjs";
-import { phrasesOf, wordsOf } from "./lib/words.mjs";
+import { isAlphabetic, phrasesOf, wordsOf } from "./lib/words.mjs";
 
 const smallAppRatings = 1000;
 const openSmallApps = 3;
@@ -97,6 +97,7 @@ const findNameIdeas = (searches, keywords, ownId) => {
     const phrases = name
       .split(namePartBreak)
       .flatMap(phrasesOf)
+      .filter((words) => words.every(isAlphabetic))
       .filter((words) => !words.every((word) => knownWords.has(word)))
       .map((words) => words.join(" "));
     for (const phrase of new Set(phrases)) {

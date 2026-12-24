@@ -1,4 +1,4 @@
-import { access, writeFile } from "node:fs/promises";
+import { stat, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { SkillError, usageError } from "./errors.mjs";
@@ -28,13 +28,17 @@ const outputError = (path) =>
     "output_failed",
     `Could not write ${path}. Check that its folder exists and that the path names a file.`,
   );
-const requireFolder = async (file, checkFolder) => {
-  const path = resolve(file);
+const isExistingFolder = async (path) => {
   try {
-    await checkFolder(dirname(path));
+    return (await stat(path)).isDirectory();
   } catch {
-    throw outputError(path);
+    return false;
   }
+};
+const requireFilePlace = async (file, isFolder) => {
+  const path = resolve(file);
+  const hasFolder = await isFolder(dirname(path));
+  if (!hasFolder || (await isFolder(path))) throw outputError(path);
 };
 const saveResult = async (result, file, save) => {
   const path = resolve(file);
@@ -68,7 +72,13 @@ const rejectRepeats = (tokens) => {
 export const execute = async (
   command,
   argv,
-  { stdout, stderr, save = writeFile, checkFolder = access, ...services },
+  {
+    stdout,
+    stderr,
+    save = writeFile,
+    isFolder = isExistingFolder,
+    ...services
+  },
 ) => {
   const report = (message) => stderr.write(`${message}\n`);
   try {
@@ -80,7 +90,7 @@ export const execute = async (
       return exitCodes.success;
     }
     if (output === "") throw usageError("Pass a file name to --output.");
-    if (output) await requireFolder(output, checkFolder);
+    if (output) await requireFilePlace(output, isFolder);
     const result = await command.run(values, { report, ...services });
     const shown = output ? await saveResult(result, output, save) : result;
     stdout.write(`${JSON.stringify(shown)}\n`);
