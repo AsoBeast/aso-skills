@@ -1,5 +1,6 @@
 import { setTimeout as delay } from "node:timers/promises";
 import { SkillError, usageError } from "./errors.mjs";
+import { createRequester, readBody, unavailable } from "./requests.mjs";
 
 export const searchDepth = 200;
 const apiOrigin = "https://itunes.apple.com";
@@ -13,8 +14,6 @@ const linkScheme = /^[a-z][a-z\d+.-]*:\/\//i;
 const appKind = "software";
 const screenshotsInSearch = 3;
 const requestGapMs = 3100;
-const requestTimeoutMs = 15_000;
-const rateLimitStatuses = new Set([403, 429]);
 const retryDelaysMs = new Map([
   ["rate_limited", 20_000],
   ["unavailable", 2_000],
@@ -92,20 +91,6 @@ const toApp = (record) => ({
 
 const isApp = (record) => record.kind === appKind;
 
-const unavailable = () =>
-  new SkillError(
-    "unavailable",
-    "Apple's search service did not answer. Check the connection and try again.",
-  );
-
-const readBody = async (response) => {
-  try {
-    return await response.json();
-  } catch {
-    throw unavailable();
-  }
-};
-
 const rejection = async (response, country) => {
   const { errorMessage = "" } = (await readBody(response)) ?? {};
   return errorMessage.includes("[country]")
@@ -124,23 +109,12 @@ export const createAppleClient = ({
   wait = delay,
   now = Date.now,
 } = {}) => {
-  let nextRequestAt = 0;
+  const request = createRequester({ gapMs: requestGapMs, fetch, wait, now });
 
   const send = async (path, params) => {
-    await wait(Math.max(0, nextRequestAt - now()));
-    nextRequestAt = now() + requestGapMs;
     const url = new URL(path, apiOrigin);
     url.search = new URLSearchParams(params);
-    const signal = AbortSignal.timeout(requestTimeoutMs);
-    const response = await fetch(url, { signal }).catch(() => {
-      throw unavailable();
-    });
-    if (rateLimitStatuses.has(response.status)) {
-      throw new SkillError(
-        "rate_limited",
-        "Apple is limiting requests from this connection. Wait a few minutes, then try again.",
-      );
-    }
+    const response = await request(url);
     if (response.status === 400)
       throw await rejection(response, params.country);
     if (!response.ok) throw unavailable();
@@ -159,16 +133,20 @@ export const createAppleClient = ({
     }
   };
 
-  const request = async (path, params) => {
+  const findRecords = async (path, params) => {
     const results = await sendWithRetry(path, params);
     if (results.length > 0) return results;
     return sendWithRetry(path, { ...params, nonce: now() });
   };
 
   return {
-    lookup: async ({ id, bundleId }, country) => {
+    lookup: async ({ id, bundleId }, country, { language } = {}) => {
       const reference = id ? { id } : { bundleId };
-      const results = await request("/lookup", { ...reference, country });
+      const results = await findRecords("/lookup", {
+        ...reference,
+        country,
+        ...(language && { lang: language }),
+      });
       const record = results.find(isApp);
       if (record) return toApp(record);
       if (results.length > 0) {
@@ -183,7 +161,7 @@ export const createAppleClient = ({
       );
     },
     search: async (term, country, { isIpadOnly = false } = {}) => {
-      const results = await request("/search", {
+      const results = await findRecords("/search", {
         term,
         country,
         media: "software",

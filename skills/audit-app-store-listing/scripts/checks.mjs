@@ -3,6 +3,7 @@ import {
   countBytes,
   countChars,
   isEnglish,
+  openingOf,
 } from "./lib/words.mjs";
 
 const nameLimit = 30;
@@ -16,7 +17,6 @@ const maxRating = 5;
 const ratingCountRange = { min: 10, max: 100_000 };
 const releaseNotesMinBytes = 40;
 const openingMinBytes = 25;
-const shownOpeningChars = 100;
 const dayMs = 24 * 60 * 60 * 1000;
 const fullScore = 10;
 const missingPatternScore = 4;
@@ -84,13 +84,6 @@ const ratingCountScore = (count) => {
   if (count === 0) return 0;
   const { min, max } = ratingCountRange;
   return (Math.log10(count / min) / Math.log10(max / min)) * fullScore;
-};
-
-const shorten = (text) => {
-  const characters = [...text];
-  return characters.length > shownOpeningChars
-    ? `${characters.slice(0, shownOpeningChars).join("").trimEnd()}…`
-    : text;
 };
 
 const openingScore = (description, opening) => {
@@ -161,13 +154,10 @@ export const checks = [
     weight: 2,
     fix: "Say what the app does for people in the first line, because only the opening shows before they tap more.",
     measure: ({ description }) => {
-      const text = description.trim();
-      const opening = text.split("\n", 1)[0].trim();
+      const opening = openingOf(description);
       return {
-        score: openingScore(text, opening),
-        detail: text
-          ? `Opens with: ${shorten(opening)}`
-          : "The description is empty",
+        score: openingScore(description.trim(), opening),
+        detail: opening ? `Opens with: ${opening}` : "The description is empty",
       };
     },
   },
