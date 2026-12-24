@@ -1,0 +1,12 @@
+{
+  "name": "aso-skills",
+  "description": "Twelve App Store Optimization skills. Check keyword rankings, research keywords, audit listings, read reviews and plan listing updates. Seven need no API key, and five use an AsoBeast workspace over MCP.",
+  "author": {
+    "name": "AsoBeast",
+    "url": "https://asobeast.com"
+  },
+  "homepage": "https://github.com/AsoBeast/aso-skills",
+  "repository": "https://github.com/AsoBeast/aso-skills",
+  "license": "MIT",
+  "keywords": ["aso", "app-store", "ios", "keywords", "reviews", "mcp"]
+}
