@@ -86,18 +86,31 @@ test("saves nothing when the command fails", async () => {
 });
 
 test("reports a file it could not write", async () => {
+  const result = await runWith(() => ({}), ["--output", "result.json"], {
+    save: async () => {
+      throw new Error("EACCES");
+    },
+  });
+  assert.equal(result.exitCode, 1);
+  assert.equal(JSON.parse(result.stderr).error.code, "output_failed");
+  assert.equal(result.stdout, "");
+});
+
+test("stops before the work when the folder of the output file is missing", async () => {
+  const checked = [];
   const result = await runWith(
-    () => ({}),
+    () => assert.fail("ran the command"),
     ["--output", "missing/result.json"],
     {
-      save: async () => {
+      checkFolder: async (folder) => {
+        checked.push(folder);
         throw new Error("ENOENT");
       },
     },
   );
+  assert.deepEqual(checked, [resolve("missing")]);
   assert.equal(result.exitCode, 1);
   assert.equal(JSON.parse(result.stderr).error.code, "output_failed");
-  assert.equal(result.stdout, "");
 });
 
 test("does not pass its own options on to the command", async () => {
