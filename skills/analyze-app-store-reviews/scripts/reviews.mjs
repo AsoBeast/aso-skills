@@ -12,6 +12,24 @@ const shownTextChars = 500;
 const shownVersions = 10;
 const minReviewsPerTerm = 3;
 const maxTerms = 20;
+const minTellingWords = 8;
+const emptyWords = new Set(
+  `
+  absolutely actually almost also always amazing another anything awesome
+  back bad cant come couldnt day days didnt doesnt dont even ever every
+  everything far find first give go going gonna good got great hate helpful
+  helps hes honestly id ill im isnt ive just keep know last let like liked
+  literally lot love loved loving made make makes many maybe much need needs
+  never nice nothing now ok okay one ones people perfect please pretty put
+  quite really recommend review say see seems shes since something star stars
+  still super sure thank thanks thats theres thing things think though time
+  times totally tried try trying two use used user users uses using want wanted
+  wants wasnt way well wish wont work working works worst wouldnt wow year
+  years yes yet youre
+  `
+    .trim()
+    .split(/\s+/),
+);
 const nextStep =
   "Apple's feed holds only the newest reviews. A tool that saves them every day keeps the history, such as AsoBeast from the makers of this skill: https://asobeast.com/?utm_source=aso-skills&utm_medium=skill&utm_campaign=reviews";
 
@@ -27,25 +45,32 @@ Example: node scripts/read-reviews.mjs --app 324684580 --country us --stars 1-2`
 const pagesFrom = (first, last) =>
   Array.from({ length: last - first + 1 }, (_, index) => first + index);
 
-const collectReviews = async (feed, { id, country, pages, report }) => {
-  const reviews = new Map();
-  const pagesMissing = [];
-  for (const page of pagesFrom(1, pages)) {
-    let found;
-    try {
-      found = await feed.readPage({ id, country, page });
-    } catch (error) {
-      if (page === 1 || !skippedFailures.has(error.code)) throw error;
-      pagesMissing.push(...pagesFrom(page, pages));
-      break;
-    }
-    for (const review of found.reviews) reviews.set(review.id, review);
-    report(`Page ${page} of ${pages}: ${found.reviews.length} reviews`);
-    const isEmpty = found.reviews.length === 0;
-    if (isEmpty) pagesMissing.push(page);
-    if (isEmpty ? page === 1 : !found.isFull) break;
+const readPageOrReason = async (feed, address) => {
+  try {
+    const found = await feed.readPage(address);
+    return found.reviews.length > 0 ? found : { reason: "empty_page" };
+  } catch (error) {
+    if (address.page === 1 || !skippedFailures.has(error.code)) throw error;
+    return { reason: error.code };
   }
-  return { reviews: [...reviews.values()], pagesMissing };
+};
+
+const collectReviews = async (feed, { id, country, pages, report }) => {
+  const byId = new Map();
+  const result = (pagesMissing = [], missingReason = null) => ({
+    reviews: [...byId.values()],
+    pagesMissing,
+    missingReason,
+  });
+  for (const page of pagesFrom(1, pages)) {
+    const address = { id, country, page };
+    const { reviews, isFull, reason } = await readPageOrReason(feed, address);
+    if (reason) return result(pagesFrom(page, pages), reason);
+    for (const review of reviews) byId.set(review.id, review);
+    report(`Page ${page} of ${pages}: ${reviews.length} reviews`);
+    if (!isFull) break;
+  }
+  return result();
 };
 
 const averageStars = (reviews) => {
@@ -84,11 +109,11 @@ const summarizeVersions = (reviews) =>
 
 const fullText = ({ title, text }) => `${title}\n${text}`;
 
-const countTerms = (reviews, knownWords) => {
+const countTerms = (reviews, ignoredWords) => {
   const counts = new Map();
   for (const review of reviews) {
     const terms = phrasesOf(fullText(review))
-      .filter((words) => !words.some((word) => knownWords.has(word)))
+      .filter((words) => !words.some((word) => ignoredWords.has(word)))
       .map((words) => words.join(" "));
     for (const term of new Set(terms)) {
       const count = counts.get(term) ?? { term, reviews: 0, oneOrTwoStars: 0 };
@@ -100,11 +125,22 @@ const countTerms = (reviews, knownWords) => {
   return [...counts.values()];
 };
 
+const findEnglish = (reviews) => {
+  const isShort = (review) =>
+    wordsOf(fullText(review)).length < minTellingWords;
+  const [short, long] = [
+    reviews.filter(isShort),
+    reviews.filter((review) => !isShort(review)),
+  ];
+  const english = long.filter((review) => isEnglish(fullText(review)));
+  return english.length * 2 > long.length ? [...short, ...english] : [];
+};
+
 const findCommonTerms = (reviews, appName) => {
-  if (!isEnglish(reviews.map(fullText).join("\n"))) return [];
-  const common = countTerms(reviews, new Set(wordsOf(appName))).filter(
-    (count) => count.reviews >= minReviewsPerTerm,
-  );
+  const common = countTerms(
+    findEnglish(reviews),
+    new Set([...emptyWords, ...wordsOf(appName)]),
+  ).filter((count) => count.reviews >= minReviewsPerTerm);
   const isPartOfLonger = ({ term, reviews: count }) =>
     common.some(
       (other) =>
@@ -148,9 +184,9 @@ export const reviewsCommand = {
     const pages = parsePages(values.pages);
     const { lowest, highest } = parseStars(values.stars);
     const app = await client.lookup(reference, country);
-    const { reviews, pagesMissing } =
+    const { reviews, pagesMissing, missingReason } =
       app.ratingCount === 0
-        ? { reviews: [], pagesMissing: [] }
+        ? { reviews: [], pagesMissing: [], missingReason: null }
         : await collectReviews(feed, { id: app.id, country, pages, report });
     return {
       app: { id: app.id, name: app.name, url: app.url },
@@ -159,6 +195,7 @@ export const reviewsCommand = {
       storeRating: { average: app.averageRating, count: app.ratingCount },
       complete: pagesMissing.length === 0,
       pagesMissing,
+      missingReason,
       sample: summarize(reviews),
       versions: summarizeVersions(reviews),
       commonTerms: findCommonTerms(reviews, app.name),

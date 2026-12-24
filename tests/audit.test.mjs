@@ -336,7 +336,7 @@ test("rejects two ways to pick competitors and more than one keyword", async () 
   ]) {
     await assert.rejects(
       runKeywordAudit(values, []),
-      (error) => error.code === "usage",
+      (error) => error.code === "usage" && /--keyword\b/.test(error.message),
     );
   }
 });

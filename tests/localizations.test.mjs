@@ -61,6 +61,7 @@ test("groups the languages of a storefront by the text they show", async () => {
     ]),
   );
   assert.equal(urls.length, 10);
+  assert.deepEqual(result.app.languages, ["EN", "DE"]);
   assert.equal(result.complete, true);
   const [us] = result.countries;
   assert.equal(us.status, "checked");

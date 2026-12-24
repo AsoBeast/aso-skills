@@ -43,7 +43,7 @@ node scripts/check-texts.mjs --promotional-text "Plan your new year in five minu
 
 - **Promotional text, 170 characters:** what is new or timely now. It can change without a new version.
 - **What's New, 4000 characters:** the change people will notice first, then the rest. "Bug fixes" alone tells them nothing.
-- **In-app event:** the name in title case is the name of the event, not a call to action. The short description is for the card and the long one for the details page. Apple rejects events that name a price.
+- **In-app event:** the name in title case is the name of the event, not a call to action. The short description is for the card and the long one for the details page. Apple rejects events that name a price. The script finds common ways to write one, so read the text yourself too. When people must pay to take part, tell the person to mark in App Store Connect that a purchase is required.
 
 ## Rules for the draft
 

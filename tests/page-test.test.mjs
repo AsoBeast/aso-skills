@@ -94,6 +94,12 @@ test("rejects plans that make no sense", () => {
   for (const values of [
     { "daily-impressions": undefined },
     { "daily-impressions": "0" },
+    { "daily-impressions": "2.000" },
+    { "daily-impressions": "2,000" },
+    { "daily-impressions": "0x10" },
+    { "conversion-rate": "1e-320" },
+    { "conversion-rate": "3,5" },
+    { "treatment-share": "" },
     { "conversion-rate": "0" },
     { "conversion-rate": "100" },
     { "conversion-rate": "five" },
@@ -156,6 +162,11 @@ test("gives no verdict on a handful of downloads", () => {
 test("shows no lift when the original has no downloads", () => {
   const [treatment] = judge("100/0", "100/20").treatments;
   assert.equal(treatment.lift, null);
+});
+
+test("names the option that is missing", () => {
+  assert.throws(() => judge(undefined, "10/1"), /--original/);
+  assert.throws(() => judge("10/1", undefined), /--treatments/);
 });
 
 test("rejects counts it cannot read", () => {

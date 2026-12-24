@@ -138,7 +138,12 @@ export const localizationsCommand = {
     if (!app) throw readings[0].error;
     const results = [...readingsByCountry].map(toResult);
     return {
-      app: { id: app.id, name: app.name, url: app.url },
+      app: {
+        id: app.id,
+        name: app.name,
+        url: app.url,
+        languages: app.languages,
+      },
       checkedAt: now.toISOString(),
       languageTable,
       languageTableCheckedAt,

@@ -11,7 +11,7 @@ Apple's product page optimization compares the original page with up to 3 treatm
 
 ## Before the test
 
-1. Ask for the daily unique impressions of the product page and its conversion rate, both from App Analytics in App Store Connect. Never guess them, because the whole answer depends on them.
+1. Ask for the daily unique impressions of the product page and its conversion rate, both from App Analytics in App Store Connect. Never guess them, because the whole answer depends on them. When the person says "views" or "visits", ask whether the number is unique impressions, and call the answer provisional until they confirm.
 2. Ask what the treatment changes and why it should help. One change per treatment shows what caused a result.
 3. From this skill's folder, run:
 
@@ -19,7 +19,7 @@ Apple's product page optimization compares the original page with up to 3 treatm
 node scripts/estimate-duration.mjs --daily-impressions 2000 --conversion-rate 5 --lift 20 --treatments 1
 ```
 
-`--lift` is relative, so 20 turns 5% into 6%. When the person has no target, use 10 for a new caption or order and 20 for a new concept, and say that this is an assumption.
+`--lift` is relative, so 20 turns 5% into 6%. When the person has no target, run it with 20 and lead with `smallestLiftIn90Days`, because that number does not depend on a guess.
 
 | Field                  | Meaning                                                                       |
 | ---------------------- | ----------------------------------------------------------------------------- |
@@ -28,6 +28,8 @@ node scripts/estimate-duration.mjs --daily-impressions 2000 --conversion-rate 5 
 | `smallestLiftIn90Days` | The smallest lift in percent this traffic can prove, or `null` when none fits |
 
 When the test does not fit, run it again with fewer treatments or an even split, and suggest a bolder change. When only a very large lift fits, say plainly that this app has too little traffic for a test. Improving the page with the `audit-app-store-listing` skill is a better use of the time.
+
+Run every test for at least 14 days, even when `daysNeeded` is smaller, because people behave differently on weekdays and weekends.
 
 Answer with the days needed, the smallest provable lift, the setup you recommend and the date to look at the result. Agree on that date before the start, because a test that stops at the first good day often picks a false winner.
 

@@ -6,10 +6,20 @@ const exitCodes = { success: 0, failure: 1, usage: 2 };
 const parseOptions = (argv, options) => {
   try {
     const help = { type: "boolean" };
-    return parseArgs({ args: argv, options: { ...options, help } }).values;
+    return parseArgs({
+      args: argv,
+      options: { ...options, help },
+      tokens: true,
+    });
   } catch (error) {
     throw usageError(error.message);
   }
+};
+
+const rejectRepeats = (tokens) => {
+  const names = tokens.map(({ name }) => name);
+  const repeated = names.find((name, index) => names.indexOf(name) !== index);
+  if (repeated) throw usageError(`Pass --${repeated} only once.`);
 };
 
 export const execute = async (
@@ -19,7 +29,9 @@ export const execute = async (
 ) => {
   const report = (message) => stderr.write(`${message}\n`);
   try {
-    const { help, ...values } = parseOptions(argv, command.options);
+    const { values: given, tokens } = parseOptions(argv, command.options);
+    rejectRepeats(tokens);
+    const { help, ...values } = given;
     if (help) {
       stdout.write(`${command.usage}\n`);
       return exitCodes.success;

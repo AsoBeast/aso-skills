@@ -10,8 +10,17 @@ const limits = {
   "event-long": 120,
 };
 const eventField = /^event-/;
-const price =
-  /\p{Sc}\s?\d|\d\s?(?:\p{Sc}|(?:USD|EUR|GBP|PLN|zł|kr)(?![\p{L}\p{N}]))/iu;
+const currencies =
+  "USD|EUR|GBP|CHF|JPY|CNY|INR|CAD|AUD|BRL|MXN|PLN|CZK|SEK|NOK|DKK|zł|Kč|kr|dollars?|euros?";
+const price = new RegExp(
+  [
+    String.raw`\p{Sc}\s?\.?\d`,
+    String.raw`\d\s?(?:[\p{Sc}円元원]|(?:${currencies})(?![\p{L}\p{N}]))`,
+    String.raw`(?<![\p{L}\p{N}])(?:${currencies})\s?\d`,
+    String.raw`\d[.,]\d9(?!\d)`,
+  ].join("|"),
+  "iu",
+);
 const messages = {
   overLimit: "Longer than Apple allows for this field.",
   price: "Apple rejects in-app events that name a specific price.",

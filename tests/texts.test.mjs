@@ -39,10 +39,25 @@ test("flags a price in an event, which App Review rejects", () => {
     "Join for 10 USD",
     "Za 20 zł",
     "¥500 pass",
+    "Join for only 4.99",
+    "Only 4,99 now",
+    "PLN 20 off",
+    "Pay CHF 5",
+    "500円",
+    "Za 50 Kč",
+    "Just $.99",
+    "5 dollars",
   ]) {
     assert.deepEqual(rulesOf({ "event-short": text }), ["event-short price"]);
   }
-  for (const text of ["Win 500 coins", "10 usda facts", "Day 5 of 30"]) {
+  for (const text of [
+    "Win 500 coins",
+    "10 usda facts",
+    "Day 5 of 30",
+    "Run 21.0975 km",
+    "Beat level 4.2",
+    "Meet the Zeuro 5",
+  ]) {
     assert.deepEqual(rulesOf({ "event-short": text }), [], text);
   }
   assert.deepEqual(rulesOf({ "promotional-text": "Now $5" }), []);

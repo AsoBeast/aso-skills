@@ -11,7 +11,8 @@ import {
 
 const maxDays = 90;
 const power = 0.8;
-const percentSign = /\s*%$/;
+const wholeNumber = /^(\d+)$/;
+const percent = /^(\d+(?:\.\d+)?)\s*%?$/;
 
 const usage = `Usage: node estimate-duration.mjs --daily-impressions <number> --conversion-rate <percent> --lift <percent> [--treatments <number>] [--treatment-share <percent>]
 
@@ -23,15 +24,27 @@ const usage = `Usage: node estimate-duration.mjs --daily-impressions <number> --
 
 Example: node scripts/estimate-duration.mjs --daily-impressions 2000 --conversion-rate 5 --lift 20`;
 
-const parseNumber = (option, text = "", { above, below = Infinity }) => {
-  const digits = text.trim().replace(percentSign, "");
-  const value = Number(digits);
-  if (!digits || !(value > above && value < below)) {
-    const range =
-      below === Infinity ? `above ${above}` : `between ${above} and ${below}`;
-    throw usageError(`--${option} takes a number ${range}.`);
-  }
+const parsePositive = (option, text = "", shape, expected) => {
+  const value = Number(text.trim().match(shape)?.[1]);
+  if (!(value > 0)) throw usageError(`--${option} takes ${expected}.`);
   return value;
+};
+
+const parseImpressions = (text) =>
+  parsePositive(
+    "daily-impressions",
+    text,
+    wholeNumber,
+    "a whole number without separators, such as 2000",
+  );
+
+const parsePercent = (option, text) =>
+  parsePositive(option, text, percent, "a percentage such as 5 or 3.5") / 100;
+
+const parseShare = (option, text) => {
+  const share = parsePercent(option, text);
+  if (share >= 1) throw usageError(`--${option} must stay under 100%.`);
+  return share;
 };
 
 const parseTreatments = (text = "1") => {
@@ -74,14 +87,15 @@ export const durationCommand = {
     "treatment-share": { type: "string" },
   },
   run: (values) => {
-    const read = (option, range) => parseNumber(option, values[option], range);
-    const impressions = read("daily-impressions", { above: 0 });
-    const rate = read("conversion-rate", { above: 0, below: 100 }) / 100;
-    const lift = read("lift", { above: 0 }) / 100;
+    const impressions = parseImpressions(values["daily-impressions"]);
+    const rate = parseShare("conversion-rate", values["conversion-rate"]);
+    const lift = parsePercent("lift", values.lift);
     const treatments = parseTreatments(values.treatments);
-    const share = values["treatment-share"]
-      ? read("treatment-share", { above: 0, below: 100 }) / 100
-      : treatments / (treatments + 1);
+    const evenShare = treatments / (treatments + 1);
+    const share =
+      values["treatment-share"] === undefined
+        ? evenShare
+        : parseShare("treatment-share", values["treatment-share"]);
     if (rate * (1 + lift) >= 1) {
       throw usageError("This lift would raise the conversion rate over 100%.");
     }

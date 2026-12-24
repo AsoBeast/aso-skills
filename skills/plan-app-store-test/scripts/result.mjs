@@ -17,13 +17,13 @@ const usage = `Usage: node read-result.mjs --original <impressions/downloads> --
 
 Example: node scripts/read-result.mjs --original 10000/500 --treatments 10000/600,10000/480`;
 
-const parseCounts = (text) => {
+const parseCounts = (option, text) => {
   const [, impressions, downloads] = (text.match(countsShape) ?? []).map(
     Number,
   );
   if (!impressions || downloads > impressions) {
     throw usageError(
-      `"${text}" is not impressions/downloads, such as 10000/500 without separators.`,
+      `--${option} takes impressions/downloads such as 10000/500, without separators in the numbers.`,
     );
   }
   return { impressions, downloads, rate: downloads / impressions };
@@ -67,8 +67,10 @@ export const resultCommand = {
     treatments: { type: "string" },
   },
   run: ({ original: originalText = "", treatments: treatmentsText = "" }) => {
-    const original = parseCounts(originalText);
-    const treatments = treatmentsText.split(",").map(parseCounts);
+    const original = parseCounts("original", originalText);
+    const treatments = treatmentsText
+      .split(",")
+      .map((text) => parseCounts("treatments", text));
     if (treatments.length > maxTreatments) {
       throw usageError(`Apple allows at most ${maxTreatments} treatments.`);
     }

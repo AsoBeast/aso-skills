@@ -41,6 +41,7 @@ test("exits with 2 for unknown options, stray words and usage errors", async () 
     [() => ({}), ["--nope"]],
     [() => ({}), ["stray"]],
     [() => ({}), ["--name"]],
+    [() => ({}), ["--name", "Ada", "--name=Eve"]],
     [usageFailure, []],
   ]) {
     const result = await runWith(run, argv);

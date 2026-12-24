@@ -91,24 +91,26 @@ test("stops at the last page, which is not full", async () => {
   assert.equal(requested.length, 2);
   assert.equal(result.sample.reviews, 51);
   assert.equal(result.complete, true);
+  assert.equal(result.missingReason, null);
 });
 
-test("names a page that stayed empty and reads the next one", async () => {
-  const { result } = await run({ pages: "3" }, (page) =>
-    page === 2 ? emptyFeed() : feedOf(fullPage(page)),
+test("stops at a page that stays empty and names every page it lacks", async () => {
+  const { result, requested } = await run({ pages: "4" }, (page) =>
+    page === 1 ? feedOf(fullPage(1)) : emptyFeed(),
   );
-  assert.deepEqual(result.pagesMissing, [2]);
+  assert.deepEqual(result.pagesMissing, [2, 3, 4]);
+  assert.equal(result.missingReason, "empty_page");
   assert.equal(result.complete, false);
-  assert.equal(result.sample.reviews, 100);
+  assert.equal(result.sample.reviews, 50);
+  assert.equal(requested.length, 31);
 });
 
 test("does not call an app without reviews when the first page stays empty", async () => {
-  const { result, requested } = await run({}, emptyFeed);
+  const { result } = await run({}, emptyFeed);
   assert.equal(result.complete, false);
-  assert.deepEqual(result.pagesMissing, [1]);
+  assert.deepEqual(result.pagesMissing, [1, 2, 3, 4]);
   assert.equal(result.sample.reviews, 0);
   assert.equal(result.sample.averageStars, null);
-  assert.ok(requested.every(({ pathname }) => pathname.includes("page=1/")));
 });
 
 test("asks for no reviews when nobody rated the app", async () => {
@@ -128,6 +130,7 @@ test("keeps what it read when Apple starts limiting requests", async () => {
   );
   assert.equal(result.sample.reviews, 50);
   assert.deepEqual(result.pagesMissing, [2, 3, 4]);
+  assert.equal(result.missingReason, "rate_limited");
 });
 
 test("fails when Apple limits or drops the first page", async () => {
@@ -237,6 +240,49 @@ test("leaves common terms out for text that is not English", async () => {
     feedOf([1, 2, 3].map((id) => rated(id, 1, "2.1", text))),
   );
   assert.deepEqual(result.commonTerms, []);
+});
+
+test("leaves out words that say nothing about the app", async () => {
+  const { result } = await run({}, () =>
+    feedOf(
+      [1, 2, 3].map((id) =>
+        rated(
+          id,
+          5,
+          "2.1",
+          "I'm just loving the reminders, really good and great",
+        ),
+      ),
+    ),
+  );
+  const terms = result.commonTerms.map(({ term }) => term);
+  assert.deepEqual(terms, ["reminders"]);
+});
+
+test("ignores other languages among English reviews", async () => {
+  const english = "The sync with your calendar is broken and that is sad";
+  const french = "Le calendrier est cassé depuis la dernière mise à jour";
+  const mostly = (first, second) => () =>
+    feedOf([
+      ...[1, 2, 3, 4, 5].map((id) => rated(id, 1, "2.1", first)),
+      ...[6, 7, 8].map((id) => rated(id, 1, "2.1", second)),
+    ]);
+  const inEnglish = await run({}, mostly(english, french));
+  const terms = inEnglish.result.commonTerms.map(({ term }) => term);
+  assert.ok(terms.includes("sync"));
+  assert.ok(!terms.includes("calendrier"));
+  const inFrench = await run({}, mostly(french, english));
+  assert.deepEqual(inFrench.result.commonTerms, []);
+});
+
+test("counts short reviews that hold no telling English word", async () => {
+  const { result } = await run({}, () =>
+    feedOf([
+      ...[1, 2, 3].map((id) => rated(id, 1, "2.1", "Widget keeps crashing")),
+      rated(4, 1, "2.1", "The app is slow and that makes your day worse"),
+    ]),
+  );
+  assert.ok(result.commonTerms.some(({ term }) => term === "widget keeps"));
 });
 
 test("shortens a very long review", async () => {

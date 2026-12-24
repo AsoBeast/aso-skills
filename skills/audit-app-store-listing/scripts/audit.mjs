@@ -1,7 +1,7 @@
 import { checks, factorWeights } from "./checks.mjs";
 import { parseAppReference } from "./lib/apple.mjs";
 import { usageError } from "./lib/errors.mjs";
-import { parseCountry, parseKeywords, positionOf } from "./lib/keywords.mjs";
+import { parseCountry, positionOf } from "./lib/keywords.mjs";
 import { countChars, parseTerms } from "./lib/words.mjs";
 
 const maxCompetitors = 5;
@@ -140,9 +140,9 @@ const auditTopApps = async (keyword, app, { client, country, now }) => {
 };
 
 const parseKeyword = (text) => {
-  const [keyword, ...others] = parseKeywords(text);
-  if (others.length > 0) throw usageError("--keyword takes one keyword.");
-  return keyword;
+  const keywords = parseTerms(text);
+  if (keywords.length !== 1) throw usageError("--keyword takes one keyword.");
+  return keywords[0];
 };
 
 const parseCompetitors = (text) => {
