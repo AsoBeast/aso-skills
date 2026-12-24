@@ -1,5 +1,9 @@
 # ASO skills for Claude Code, Cursor and Codex
 
+[![CI](https://github.com/AsoBeast/aso-skills/actions/workflows/ci.yml/badge.svg)](https://github.com/AsoBeast/aso-skills/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) [![Node.js 22 or newer](https://img.shields.io/badge/node-%3E%3D22-brightgreen.svg)](package.json)
+
+[![An assistant answers "Where does Spotify rank for music player and podcasts?" with position 8 of 186 and position 3 of 187 in the US App Store on 24 December 2026. Install with npx skills add AsoBeast/aso-skills.](.github/assets/cover.png)](#example-check-keyword-rankings)
+
 Twelve [Agent Skills](https://agentskills.io) that let an AI coding assistant do App Store Optimization (ASO) for iPhone and iPad apps. Seven need no API key and no account: five read Apple's public search results, listings and reviews, and two check your drafts and test numbers offline. Five more use the ranking history in an [AsoBeast](https://asobeast.com/?utm_source=aso-skills&utm_medium=readme&utm_campaign=skills) workspace, hosted or self-hosted.
 
 ```bash
@@ -7,6 +11,13 @@ npx skills add AsoBeast/aso-skills
 ```
 
 The installer asks which skills you want and which assistant you use. It supports Claude Code, Cursor, Codex, Gemini CLI, OpenCode and other assistants that read Agent Skills. To install one skill, add `--skill check-app-store-rankings`. The scripts need Node.js 22 or newer and have no dependencies.
+
+In Claude Code you can install the same twelve skills as a plugin, which updates them when this repository changes:
+
+```bash
+claude plugin marketplace add AsoBeast/aso-skills
+claude plugin install aso-skills@asobeast
+```
 
 ## What you can ask
 
@@ -98,6 +109,8 @@ Without a terminal, the [free ASO tools](https://asobeast.com/tools?utm_source=a
 
 They work the same with the hosted version and with one you [host yourself](https://asobeast.com/self-host?utm_source=aso-skills&utm_medium=readme&utm_campaign=skills). Four of them can change data in the workspace. Each one names the change and waits for your yes. To rule changes out, connect a token without write access.
 
+The hosted version is [free for 7 days](https://asobeast.com/?utm_source=aso-skills&utm_medium=readme&utm_campaign=skills), then from $10 a month. Hosting it yourself is free.
+
 ## Questions
 
 ### Do I need an API key or a paid ASO tool?
@@ -134,11 +147,11 @@ The seven skills that need no account send requests only to Apple: the app ID, t
 
 ## Who makes this
 
-The skills come from the makers of [AsoBeast](https://asobeast.com/?utm_source=aso-skills&utm_medium=readme&utm_campaign=skills). They are free, MIT licensed and run on your machine.
+The skills come from the makers of [AsoBeast](https://asobeast.com/?utm_source=aso-skills&utm_medium=readme&utm_campaign=skills). They are free, MIT licensed and run on your machine. A star on GitHub helps other app developers find them.
 
 ## Contributing
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md). Bug reports and ideas are welcome in the issues.
+Read [CONTRIBUTING.md](CONTRIBUTING.md). Bug reports and skill ideas are welcome in the [issues](https://github.com/AsoBeast/aso-skills/issues/new/choose). Report a security problem as [SECURITY.md](SECURITY.md) says. Everyone taking part follows the [code of conduct](CODE_OF_CONDUCT.md).
 
 ## License
 
