@@ -27,6 +27,8 @@ Look for the AsoBeast MCP tools, such as `portfolio` and `list_actions`. When th
 4. Call `actions_summary` and `list_actions(status: ["OPEN"])`, then `get_action(actionId)` for the action you want to put first.
 5. Call `workspace_reviews(from, replyState: ["needs_reply", "updated"], sort: "lowest", limit: 10)` with the date of 7 days ago for reviews that need an answer. `counts` holds the total, because the list is only the first page. Nothing here can post a reply.
 
+When the person asked about one app, pass its `appId` to `list_actions` and `workspace_reviews`, because both cover the whole workspace without it.
+
 Dates are UTC and written as `YYYY-MM-DD`.
 
 ## Read the numbers

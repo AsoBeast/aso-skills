@@ -1,0 +1,20 @@
+name: Skill idea
+description: Suggest a new skill or a change to one.
+title: "idea: "
+labels:
+  - enhancement
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: What would you ask your assistant?
+      description: Write the question in your own words.
+    validations:
+      required: true
+  - type: textarea
+    id: data
+    attributes:
+      label: Where would the answer come from?
+      description: Public App Store data, your own numbers, or an AsoBeast workspace. A skill claims only what its data shows.
+    validations:
+      required: true

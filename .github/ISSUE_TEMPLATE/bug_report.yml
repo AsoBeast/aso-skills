@@ -1,0 +1,53 @@
+name: Bug report
+description: A skill gave a wrong answer, or a script failed.
+title: "bug: "
+labels:
+  - bug
+body:
+  - type: dropdown
+    id: skill
+    attributes:
+      label: Skill
+      options:
+        - check-app-store-rankings
+        - research-app-store-keywords
+        - audit-app-store-listing
+        - analyze-app-store-reviews
+        - localize-app-store-listing
+        - write-app-store-metadata
+        - plan-app-store-test
+        - review-asobeast-week
+        - explain-asobeast-rank-drop
+        - curate-asobeast-keywords
+        - plan-asobeast-listing-update
+        - compare-asobeast-competitors
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: What you asked or ran
+      description: The question to your assistant, or the command with its options. A public app ID helps us reproduce it.
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened
+      description: Paste the JSON or the error. Remove anything private first.
+      render: json
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Assistant, Node.js version and system
+      placeholder: Cursor, Node.js 22.12, macOS 15
+    validations:
+      required: true

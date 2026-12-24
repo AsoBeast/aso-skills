@@ -15,7 +15,7 @@ Look for the AsoBeast MCP tools, such as `list_apps` and `metadata_audit`. When 
 
 ## Plan the update
 
-1. Call `list_apps` for the app id and agree on the market, as a lowercase code such as `us`. `change_impact(appId, days: 28, country)` shows whether a recent change is still unmeasured. If one is, say so, because a second change now hides the effect of the first.
+1. Call `list_apps` for the app id. An app tracked in both stores is two entries, so ask which store when the name fits both. Agree on the market, as a lowercase code such as `us`. `change_impact(appId, days: 28, country)` shows whether a recent change is still unmeasured. If one is, say so, because a second change now hides the effect of the first.
 2. `metadata_audit(appId, country)` shows each field, its limit, its issues and which tracked keywords it covers. `app_audit(appId)` ranks what else to fix.
 3. For an App Store app, find out what each localization is for:
    - `market_keyword_fields(appId, country)` lists the localizations search reads in this market and the saved keyword fields. `wastedWords` repeat across them, and `splitPhrases` cannot match because their words sit in different ones.

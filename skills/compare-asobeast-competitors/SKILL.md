@@ -15,8 +15,8 @@ Look for the AsoBeast MCP tools, such as `list_apps` and `competitor_analysis`. 
 
 ## Steps
 
-1. Call `list_apps` for the app id, then `list_competitors(appId)`. With no competitors, go to "Choose competitors".
-2. `competitor_analysis(appId)` gives the lists to work from. Read `gaps.coverage` first: it says how many competitors and keywords could be compared. A market with `compared: 0` has no checked competitor yet, so leave its gap lists out and say that the comparison needs the next daily check.
+1. Call `list_apps` for the app id. An app tracked in both stores is two entries, so ask which store when the name fits both. Then call `list_competitors(appId)`. With no competitors, go to "Choose competitors".
+2. `competitor_analysis(appId)` gives the lists to work from. Read `gaps.coverage` first: it says how many competitors and keywords could be compared. A market with `compared: 0` has no checked competitor yet, so leave its gap lists out and say that the comparison needs the next daily check. When `compared` is lower than `keywords`, only that many keywords have a checked competitor. Give both numbers. For a keyword that matters and was not compared, `serp_snapshot(keywordId)` shows who holds the top 50 today.
    - `winnable`: gaps where difficulty is below popularity, or where the best competitor sits low in the top 10.
    - `threats`: a competitor is closing in or has passed the app. With `competitorDelta: 0`, the competitor stood still and the app fell.
    - `lead`: keywords to protect.
@@ -35,6 +35,7 @@ Use `remove_competitor(appId, competitorId)` only when the person names the app.
 ## Read the numbers
 
 - A `null` position means checked and not found within the depth. An app listed in `unchecked` was never checked, and neither was one whose `ranking` is `null`. That is no result, not a bad one.
+- `gaps.youRankTheyDont` can hold a keyword whose competitors were never checked. Confirm it in `keyword_comparison` before you call it a lead.
 - The same phrase in two countries is two rows. Name the `country`.
 - `insight` is a rule of thumb. `hidden` is a guess that the word is in the competitor's keyword field, which nobody outside can see. Say "probably".
 - `listingCountry` says that the listing of another country was read, and `unread` names localizations nobody captured. Both weaken the comparison.

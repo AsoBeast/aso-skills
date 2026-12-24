@@ -28,11 +28,16 @@ node scripts/check-metadata.mjs --name "Habit Garden: Daily Tracker" --subtitle 
 
 ## Read the result
 
+- Each entry in `issues` names the `field`, the `rule`, a `message` and the `words` it is about.
 - `cleanedKeywords` is the field without the wasted words. Generic words inside a phrase are flagged but kept, because "new" matters in "new york" and "app" does not in "habit app". Decide each one.
 - A `tooShort` keyword such as `ai` or `tv` is flagged and kept. Apple's help asks for keywords longer than two characters, so say that and let the person decide.
 - `targets[].isCovered` means that every word of the phrase appears in the draft, except the generic words listed in `ignoredWords`. It does not mean that the app will rank for it.
 - `overBytes` appears because Apple's own pages disagree. Its search guide says 100 characters and App Store Connect Help says 100 bytes. Ask the person to confirm in App Store Connect.
-- `languageRules: "skipped"` means that filler and plural rules were not applied, because they fit English only.
+- `languageRules: "skipped"` means that filler and plural rules were not applied, because they fit English only. Check filler words and plurals by hand in that language.
+
+## When the script fails
+
+It prints `{"error": {"code", "message"}}` and exits with 2 when an option is wrong or missing. Pass the message on.
 
 ## Other texts
 

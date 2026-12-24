@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
-import { readdir, readFile } from "node:fs/promises";
+import { access, readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -47,6 +47,40 @@ test("every skill has the current shared modules", async () => {
 test("the README lists every skill", async () => {
   const readme = await readFile(path.join(root, "README.md"), "utf8");
   for (const name of skillNames) assert.ok(readme.includes(name), name);
+});
+
+test("the plugin files name the same plugin at the repository root", async () => {
+  const readJson = async (file) =>
+    JSON.parse(await readFile(path.join(root, ".claude-plugin", file), "utf8"));
+  const marketplace = await readJson("marketplace.json");
+  const plugin = await readJson("plugin.json");
+  const [entry] = marketplace.plugins;
+  assert.equal(marketplace.plugins.length, 1);
+  assert.equal(entry.name, plugin.name);
+  assert.equal(entry.source, "./");
+  assert.match(marketplace.name, /^[a-z0-9][a-z0-9._-]*$/);
+  assert.match(plugin.name, /^[a-z0-9][a-z0-9._-]*$/);
+  assert.ok(marketplace.owner.name);
+  assert.ok(plugin.author.name);
+  assert.equal(plugin.version, undefined);
+  assert.equal(entry.version, undefined);
+});
+
+test("the bug report form lists every skill", async () => {
+  const form = await readFile(
+    path.join(root, ".github/ISSUE_TEMPLATE/bug_report.yml"),
+    "utf8",
+  );
+  for (const name of skillNames) assert.ok(form.includes(`- ${name}\n`), name);
+});
+
+test("every local link in the README points at a file", async () => {
+  const readme = await readFile(path.join(root, "README.md"), "utf8");
+  const targets = [...readme.matchAll(/\]\(([^)#\s]+)\)/g)]
+    .map(([, target]) => target)
+    .filter((target) => !/^[a-z]+:/.test(target));
+  assert.ok(targets.length > skillNames.length);
+  for (const target of targets) await access(path.join(root, target));
 });
 
 test("skills that read store text treat it as data", async () => {

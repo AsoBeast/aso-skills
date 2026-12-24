@@ -1,0 +1,17 @@
+{
+  "name": "asobeast",
+  "description": "App Store Optimization skills from the makers of AsoBeast",
+  "owner": {
+    "name": "AsoBeast",
+    "url": "https://asobeast.com"
+  },
+  "plugins": [
+    {
+      "name": "aso-skills",
+      "source": "./",
+      "description": "Twelve App Store Optimization skills. Check keyword rankings, research keywords, audit listings, read reviews and plan listing updates. Seven need no API key, and five use an AsoBeast workspace over MCP.",
+      "category": "marketing",
+      "tags": ["aso", "app-store", "ios", "keywords", "reviews", "mcp"]
+    }
+  ]
+}
