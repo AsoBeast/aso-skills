@@ -57,7 +57,7 @@ The feed can stay empty for hours, for every app. `sample.reviews` is then 0 and
 
 - For their own app, the person pastes reviews from App Store Connect. Number them and follow the same rules.
 - For any other app, try again later.
-- With an AsoBeast workspace connected, read the reviews it has stored. They do not depend on the feed.
+- With the AsoBeast tools connected, `list_reviews(appId)` returns the reviews the workspace has stored. They do not depend on the feed.
 
 ## Words for keywords
 

@@ -111,6 +111,18 @@ test("says that the language check counts the app, not the listing", () => {
   assert.match(fixes.find(({ id }) => id === "languages").fix, /app itself/);
 });
 
+test("counts a Chinese, Japanese or Korean character as two for the name length", () => {
+  const japanese = checkOf(
+    { name: "習慣トラッカー毎日の記録と目標" },
+    "nameLength",
+  );
+  const latin = checkOf({ name: "Habit Tracker X" }, "nameLength");
+  assert.equal(japanese.status, "good");
+  assert.match(japanese.detail, /^15 of 30 characters/);
+  assert.notEqual(latin.status, "good");
+  assert.match(latin.detail, /^15 of 30 characters/);
+});
+
 test("flags iPad screenshots missing from a universal app", () => {
   assert.equal(
     checkOf({ ipadScreenshots: 0 }, "ipadScreenshots").status,

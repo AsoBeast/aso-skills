@@ -23,7 +23,7 @@ Look for the AsoBeast MCP tools, such as `portfolio` and `list_actions`. When th
    - `serp_movers(appId, days: 7)` lists apps that are new in the results of a keyword. An empty list means no new apps, not that nothing moved.
    - `change_impact(appId, days: 28)` shows what followed each listing change.
    - `alert_events(appId, since)` lists the week's alerts, including what competitors did.
-   - `ratings_history(appId, from, to)` shows whether the rating or the number of ratings moved.
+   - `ratings_history(appId, from, to)` returns `points` with `ratingAvg` and `ratingCount` per day. Fewer than two points cannot show movement.
 4. Call `actions_summary` and `list_actions(status: ["OPEN"])`, then `get_action(actionId)` for the action you want to put first.
 5. Call `workspace_reviews(from, replyState: ["needs_reply", "updated"], sort: "lowest", limit: 10)` with the date of 7 days ago for reviews that need an answer. `counts` holds the total, because the list is only the first page. Nothing here can post a reply.
 

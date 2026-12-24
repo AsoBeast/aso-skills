@@ -57,6 +57,15 @@ const genericReleaseNotes =
 const bandScore = (count, bands) =>
   bands.find(({ min }) => count >= min)?.score ?? 0;
 
+const denseScript =
+  /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;
+const denseCharacterWidth = 2;
+const nameWidth = (name) =>
+  [...name.normalize("NFC")].reduce(
+    (width, character) =>
+      width + (denseScript.test(character) ? denseCharacterWidth : 1),
+    0,
+  );
 const nameLengthScore = (characters) => {
   if (characters >= nameFullChars) return fullScore;
   if (characters >= namePartialChars) return 7;
@@ -126,7 +135,7 @@ export const checks = [
     weight: 2,
     fix: "Pair the brand with the phrase people search for, so the spare characters describe the app.",
     measure: ({ name }) => ({
-      score: nameLengthScore(countChars(name)),
+      score: nameLengthScore(nameWidth(name)),
       detail: `${countChars(name)} of ${nameLimit} characters used`,
     }),
   },
