@@ -166,12 +166,12 @@ test("fills missing fields with empty values", async () => {
   assert.equal(app.isIpadOnly, false);
 });
 
-test("counts a language that Apple lists twice once", async () => {
+test("keeps ZH twice, for Simplified and Traditional Chinese", async () => {
   const { client } = clientWith(() =>
     appleResults([appRecord({ languageCodesISO2A: ["ZH", "ZH", "EN"] })]),
   );
   const { languages } = await client.lookup({ id: "1" }, "us");
-  assert.deepEqual(languages, ["ZH", "EN"]);
+  assert.deepEqual(languages, ["ZH", "ZH", "EN"]);
 });
 
 test("links the icon and the screenshots that search results show", async () => {

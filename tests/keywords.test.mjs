@@ -110,7 +110,7 @@ test("does not take filler or a part of another word for the keyword", () => {
   assert.equal(isLooseMatch("map", apps), false);
   assert.equal(isLooseMatch("invoice", apps), false);
   assert.equal(
-    isLooseMatch("習慣", [{ name: "習慣化アプリ", description: "" }]),
+    isLooseMatch("日記", [{ name: "絵日記", description: "" }]),
     false,
   );
   assert.equal(

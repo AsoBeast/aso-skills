@@ -127,3 +127,10 @@ test("leaves the name of the given app out of the ideas", async () => {
   const { nameIdeas } = await research({ habit: names }, { app: "3" });
   assert.deepEqual(nameIdeas, []);
 });
+
+test("counts names that write the keyword with accents", async () => {
+  const { results } = await research({
+    musica: [listed(1, "Música: Offline", 5), listed(2, "Radio", 5)],
+  });
+  assert.equal(results[0].competition.appsWithKeywordInName, 1);
+});
