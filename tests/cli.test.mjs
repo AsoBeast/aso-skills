@@ -53,6 +53,16 @@ test("lists --output before the example in the usage", async () => {
   );
 });
 
+test("keeps a gap after --output when the other options are shorter", async () => {
+  const stdout = collect();
+  const usage = "Usage: node greet.mjs\n  --to  Who";
+  await execute({ usage, options: {}, run: () => ({}) }, ["--help"], {
+    stdout,
+    stderr: collect(),
+  });
+  assert.match(stdout.text(), /Who\n {2}--output {2}Save .*\n$/);
+});
+
 test("saves a long result to a file and prints only where it went", async () => {
   const saved = [];
   const save = async (path, text) => saved.push({ path, text });
