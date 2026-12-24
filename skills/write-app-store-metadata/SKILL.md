@@ -1,6 +1,6 @@
 ---
 name: write-app-store-metadata
-description: Use when someone writes, shortens or checks an App Store app name, subtitle or keyword field, asks what to put in the 100 character keyword field, or wants a listing draft that covers target keywords. Not for Google Play or the long description.
+description: Use when someone writes, shortens or checks an App Store app name, subtitle or keyword field, asks what to put in the 100 character keyword field, wants a listing draft that covers target keywords, or writes promotional text, release notes or an in-app event. Not for Google Play.
 license: MIT
 compatibility: Needs Node.js 22 or newer.
 ---
@@ -33,9 +33,21 @@ node scripts/check-metadata.mjs --name "Habit Garden: Daily Tracker" --subtitle 
 - `overBytes` appears because Apple's own pages disagree. Its search guide says 100 characters and App Store Connect Help says 100 bytes. Ask the person to confirm in App Store Connect.
 - `languageRules: "skipped"` means that filler and plural rules were not applied, because they fit English only.
 
+## Other texts
+
+Promotional text, the description, What's New and in-app events have limits too. Check them with:
+
+```bash
+node scripts/check-texts.mjs --promotional-text "Plan your new year in five minutes" --event-name "New Year Streak" --event-short "Keep one habit for 30 days" --event-long "Pick a habit, check in every day and earn the January badge."
+```
+
+- **Promotional text, 170 characters:** what is new or timely now. It can change without a new version.
+- **What's New, 4000 characters:** the change people will notice first, then the rest. "Bug fixes" alone tells them nothing.
+- **In-app event:** the name in title case is the name of the event, not a call to action. The short description is for the card and the long one for the details page. Apple rejects events that name a price.
+
 ## Rules for the draft
 
-- Use only facts the person confirmed. No invented awards, user numbers or features.
+- Use only facts the person confirmed. No invented awards, user numbers, features or fixes.
 - No competitor names or trademarks in any field, because Apple can reject the app for them.
 - A name that reads as a list of keywords fails, even when it fits the limit.
 - Each language is its own draft. Research its phrases instead of translating the English ones.
