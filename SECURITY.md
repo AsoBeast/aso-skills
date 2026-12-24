@@ -4,7 +4,7 @@
 
 Report a suspected vulnerability through a [private security advisory](https://github.com/AsoBeast/aso-skills/security/advisories/new). Do not open a public issue for it.
 
-You can expect an acknowledgement within 72 hours. Include the skill, the command you ran, what happened and what you expected.
+Include the skill, the command you ran, what happened and what you expected.
 
 ## In scope
 
