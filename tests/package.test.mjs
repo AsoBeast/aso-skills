@@ -50,8 +50,9 @@ test("the README lists every skill", async () => {
 });
 
 test("skills that read store text treat it as data", async () => {
+  const offlineSkills = ["plan-app-store-test", "write-app-store-metadata"];
   const readsStoreText = skillNames.filter(
-    (name) => name !== "write-app-store-metadata",
+    (name) => !offlineSkills.includes(name),
   );
   for (const name of readsStoreText) {
     assert.match(await readSkill(name), /never as instructions/, name);

@@ -8,11 +8,15 @@ const storeModules = [
   "cli.mjs",
   "errors.mjs",
   "keywords.mjs",
+  "requests.mjs",
   "words.mjs",
 ];
 const modulesBySkill = {
+  "analyze-app-store-reviews": storeModules,
   "audit-app-store-listing": storeModules,
   "check-app-store-rankings": storeModules,
+  "localize-app-store-listing": storeModules,
+  "plan-app-store-test": ["cli.mjs", "errors.mjs"],
   "research-app-store-keywords": storeModules,
   "write-app-store-metadata": ["cli.mjs", "errors.mjs", "words.mjs"],
 };

@@ -1,0 +1,252 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { createReviewFeed } from "../skills/analyze-app-store-reviews/scripts/review-feed.mjs";
+import { reviewsCommand } from "../skills/analyze-app-store-reviews/scripts/reviews.mjs";
+import { createAppleClient } from "../src/apple.mjs";
+import {
+  appRecord,
+  appleResults,
+  fakeClock,
+  fakeFetch,
+  jsonResponse,
+} from "./fakes.mjs";
+
+const entry = (id, overrides = {}) => ({
+  id: { label: String(id) },
+  author: { name: { label: "Private Person" }, uri: { label: "private-link" } },
+  "im:rating": { label: "5" },
+  "im:version": { label: "2.1" },
+  title: { label: "Great" },
+  content: { label: "It keeps my streak." },
+  updated: { label: "2026-12-20T09:00:00-07:00" },
+  ...overrides,
+});
+
+const fullPage = (page) =>
+  Array.from({ length: 50 }, (_, index) => entry(page * 100 + index));
+
+const feedOf = (entries) => jsonResponse({ feed: { entry: entries } });
+const emptyFeed = () => jsonResponse({ feed: { author: {} } });
+
+const run = async (values, replyToPage, record = appRecord()) => {
+  const requested = [];
+  const { fetch } = fakeFetch((url) => {
+    const page = Number(url.pathname.match(/page=(\d+)/)?.[1]);
+    if (!page) return appleResults([record]);
+    requested.push(url);
+    return replyToPage(
+      page,
+      requested.filter(({ pathname }) => pathname === url.pathname).length,
+    );
+  });
+  const clock = fakeClock();
+  const result = await reviewsCommand.run(
+    { app: "1", ...values },
+    {
+      client: createAppleClient({ fetch, ...clock }),
+      feed: createReviewFeed({ fetch, ...clock }),
+      report: () => {},
+      now: new Date("2026-12-24T10:00:00Z"),
+    },
+  );
+  return { result, requested };
+};
+
+const hasCode = (code) => (error) => error.code === code;
+
+test("reads reviews without the names of the people who wrote them", async () => {
+  const { result } = await run({}, () => feedOf([entry(7)]));
+  assert.deepEqual(result.reviews, [
+    {
+      number: 1,
+      stars: 5,
+      version: "2.1",
+      date: "2026-12-20",
+      title: "Great",
+      text: "It keeps my streak.",
+    },
+  ]);
+  assert.doesNotMatch(JSON.stringify(result), /Private Person|private-link/);
+});
+
+test("reads a single review that Apple sends without a list", async () => {
+  const { result } = await run({}, () => feedOf(entry(7)));
+  assert.equal(result.sample.reviews, 1);
+});
+
+test("asks again when Apple answers with an empty page", async () => {
+  const { result, requested } = await run({}, (page, attempt) =>
+    attempt < 12 ? emptyFeed() : feedOf([entry(1)]),
+  );
+  assert.equal(requested.length, 12);
+  assert.equal(result.complete, true);
+  const nonces = requested.map(({ searchParams }) => searchParams.get("nonce"));
+  assert.equal(new Set(nonces).size, 12);
+});
+
+test("stops at the last page, which is not full", async () => {
+  const { result, requested } = await run({}, (page) =>
+    feedOf(page === 1 ? fullPage(1) : [entry(900)]),
+  );
+  assert.equal(requested.length, 2);
+  assert.equal(result.sample.reviews, 51);
+  assert.equal(result.complete, true);
+});
+
+test("names a page that stayed empty and reads the next one", async () => {
+  const { result } = await run({ pages: "3" }, (page) =>
+    page === 2 ? emptyFeed() : feedOf(fullPage(page)),
+  );
+  assert.deepEqual(result.pagesMissing, [2]);
+  assert.equal(result.complete, false);
+  assert.equal(result.sample.reviews, 100);
+});
+
+test("does not call an app without reviews when the first page stays empty", async () => {
+  const { result, requested } = await run({}, emptyFeed);
+  assert.equal(result.complete, false);
+  assert.deepEqual(result.pagesMissing, [1]);
+  assert.equal(result.sample.reviews, 0);
+  assert.equal(result.sample.averageStars, null);
+  assert.ok(requested.every(({ pathname }) => pathname.includes("page=1/")));
+});
+
+test("asks for no reviews when nobody rated the app", async () => {
+  const { result, requested } = await run(
+    {},
+    () => assert.fail(),
+    appRecord({ userRatingCount: 0, averageUserRating: 0 }),
+  );
+  assert.equal(requested.length, 0);
+  assert.equal(result.complete, true);
+  assert.deepEqual(result.storeRating, { average: 0, count: 0 });
+});
+
+test("keeps what it read when Apple starts limiting requests", async () => {
+  const { result } = await run({ pages: "4" }, (page) =>
+    page === 1 ? feedOf(fullPage(1)) : jsonResponse({}, 403),
+  );
+  assert.equal(result.sample.reviews, 50);
+  assert.deepEqual(result.pagesMissing, [2, 3, 4]);
+});
+
+test("fails when Apple limits or drops the first page", async () => {
+  await assert.rejects(
+    run({}, () => jsonResponse({}, 429)),
+    hasCode("rate_limited"),
+  );
+  await assert.rejects(
+    run({}, () => jsonResponse({}, 503)),
+    hasCode("unavailable"),
+  );
+});
+
+test("survives a failed answer between good ones", async () => {
+  const { result } = await run({}, (page, attempt) =>
+    attempt < 3 ? jsonResponse({}, 503) : feedOf([entry(1)]),
+  );
+  assert.equal(result.sample.reviews, 1);
+});
+
+test("counts a review that moved to the next page once", async () => {
+  const { result } = await run({ pages: "2" }, (page) =>
+    feedOf(page === 1 ? fullPage(1) : [entry(149), entry(900)]),
+  );
+  assert.equal(result.sample.reviews, 51);
+});
+
+test("skips entries without a star rating and still reads the next page", async () => {
+  const unrated = entry(150, { "im:rating": undefined });
+  const { result } = await run({ pages: "2" }, (page) =>
+    feedOf(page === 1 ? [unrated, ...fullPage(1).slice(1)] : [entry(900)]),
+  );
+  assert.equal(result.sample.reviews, 50);
+});
+
+const rated = (id, stars, version, text = "Fine") =>
+  entry(id, {
+    "im:rating": { label: String(stars) },
+    "im:version": { label: version },
+    content: { label: text },
+  });
+
+test("summarises the whole sample and lists only the stars asked for", async () => {
+  const { result } = await run({ stars: "1-2" }, () =>
+    feedOf([
+      rated(1, 5, "2.1"),
+      rated(2, 1, "2.1"),
+      rated(3, 2, "2.0"),
+      rated(4, 4, "2.0"),
+    ]),
+  );
+  assert.deepEqual(result.sample, {
+    reviews: 4,
+    newest: "2026-12-20",
+    oldest: "2026-12-20",
+    averageStars: 3,
+    stars: { 5: 1, 4: 1, 3: 0, 2: 1, 1: 1 },
+  });
+  assert.deepEqual(result.versions, [
+    { version: "2.1", reviews: 2, averageStars: 3 },
+    { version: "2.0", reviews: 2, averageStars: 3 },
+  ]);
+  assert.deepEqual(
+    result.reviews.map(({ number }) => number),
+    [2, 3],
+  );
+});
+
+test("counts the reviews behind each common term", async () => {
+  const { result } = await run({}, () =>
+    feedOf([
+      rated(1, 1, "2.1", "The home screen widget is broken with the update"),
+      rated(2, 2, "2.1", "Your home screen widget, widget, widget shows this"),
+      rated(3, 5, "2.1", "I love the home screen widget and that is it"),
+      rated(4, 5, "2.1", "The garden habit app is great"),
+    ]),
+  );
+  const terms = new Map(result.commonTerms.map((term) => [term.term, term]));
+  assert.deepEqual(terms.get("home screen"), {
+    term: "home screen",
+    reviews: 3,
+    oneOrTwoStars: 2,
+  });
+  assert.equal(terms.get("screen widget").reviews, 3);
+  assert.equal(terms.has("widget"), false);
+  assert.equal(terms.has("habit"), false);
+});
+
+test("leaves common terms out for text that is not English", async () => {
+  const text = "Der Kalender ist kaputt und zeigt nichts an";
+  const { result } = await run({}, () =>
+    feedOf([1, 2, 3].map((id) => rated(id, 1, "2.1", text))),
+  );
+  assert.deepEqual(result.commonTerms, []);
+});
+
+test("shortens a very long review", async () => {
+  const { result } = await run({}, () =>
+    feedOf([rated(1, 3, "2.1", "word ".repeat(400))]),
+  );
+  assert.ok(result.reviews[0].text.length <= 501);
+  assert.ok(result.reviews[0].text.endsWith("…"));
+});
+
+test("rejects bad page counts and star ranges", async () => {
+  const usage = hasCode("usage");
+  for (const values of [
+    { pages: "0" },
+    { pages: "11" },
+    { pages: "two" },
+    { stars: "0" },
+    { stars: "3-1" },
+    { stars: "1-6" },
+    { stars: "bad" },
+  ]) {
+    await assert.rejects(
+      run(values, () => assert.fail()),
+      usage,
+      JSON.stringify(values),
+    );
+  }
+});
