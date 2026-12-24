@@ -42,14 +42,14 @@ test("prints the usage for --help without running", async () => {
 test("lists --output before the example in the usage", async () => {
   const stdout = collect();
   const usage =
-    "Usage: node greet.mjs\n  --name  Who\n\nExample: node greet.mjs";
+    "Usage: node greet.mjs\n  --greeting  Words\n  --name      Who\n\nExample: node greet.mjs";
   await execute({ usage, options: {}, run: () => ({}) }, ["--help"], {
     stdout,
     stderr: collect(),
   });
   assert.match(
     stdout.text(),
-    /Who\n {2}--output .*\n\nExample: node greet\.mjs\n$/,
+    /Who\n {2}--output {4}Save .*\n\nExample: node greet\.mjs\n$/,
   );
 });
 

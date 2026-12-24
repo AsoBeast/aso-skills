@@ -6,12 +6,22 @@ import { SkillError, usageError } from "./errors.mjs";
 const exitCodes = { success: 0, failure: 1, usage: 2 };
 const ownOptions = { help: { type: "boolean" }, output: { type: "string" } };
 const examplePart = /\n+Example:/;
-const outputHelp =
-  "  --output    Save the JSON to this file and print only where it went";
+const outputOption = "--output";
+const outputText = "Save the JSON to this file and print only where it went";
+const optionLine = /^ {2}(--\S+)( +)/m;
+const minimumGap = 2;
+const outputHelp = (usage) => {
+  const [, name = "", gap = ""] = usage.match(optionLine) ?? [];
+  const column = Math.max(
+    name.length + gap.length,
+    outputOption.length + minimumGap,
+  );
+  return `  ${outputOption.padEnd(column)}${outputText}`;
+};
 const withOutputHelp = (usage) => {
   const [options, example] = usage.split(examplePart);
   const ending = example === undefined ? "" : `\n\nExample:${example}`;
-  return `${options}\n${outputHelp}${ending}`;
+  return `${options}\n${outputHelp(usage)}${ending}`;
 };
 const saveResult = async (result, file, save) => {
   const path = resolve(file);
