@@ -1,14 +1,37 @@
+import { writeFile } from "node:fs/promises";
+import { resolve } from "node:path";
 import { parseArgs } from "node:util";
-import { usageError } from "./errors.mjs";
+import { SkillError, usageError } from "./errors.mjs";
 
 const exitCodes = { success: 0, failure: 1, usage: 2 };
+const ownOptions = { help: { type: "boolean" }, output: { type: "string" } };
+const examplePart = /\n+Example:/;
+const outputHelp =
+  "  --output    Save the JSON to this file and print only where it went";
+const withOutputHelp = (usage) => {
+  const [options, example] = usage.split(examplePart);
+  const ending = example === undefined ? "" : `\n\nExample:${example}`;
+  return `${options}\n${outputHelp}${ending}`;
+};
+const saveResult = async (result, file, save) => {
+  const path = resolve(file);
+  const text = `${JSON.stringify(result, null, 2)}\n`;
+  try {
+    await save(path, text);
+  } catch {
+    throw new SkillError(
+      "output_failed",
+      `Could not write ${path}. Check that its folder exists.`,
+    );
+  }
+  return { savedTo: path, characters: text.length };
+};
 
 const parseOptions = (argv, options) => {
   try {
-    const help = { type: "boolean" };
     return parseArgs({
       args: argv,
-      options: { ...options, help },
+      options: { ...options, ...ownOptions },
       tokens: true,
     });
   } catch (error) {
@@ -25,19 +48,20 @@ const rejectRepeats = (tokens) => {
 export const execute = async (
   command,
   argv,
-  { stdout, stderr, ...services },
+  { stdout, stderr, save = writeFile, ...services },
 ) => {
   const report = (message) => stderr.write(`${message}\n`);
   try {
     const { values: given, tokens } = parseOptions(argv, command.options);
     rejectRepeats(tokens);
-    const { help, ...values } = given;
+    const { help, output, ...values } = given;
     if (help) {
-      stdout.write(`${command.usage}\n`);
+      stdout.write(`${withOutputHelp(command.usage)}\n`);
       return exitCodes.success;
     }
     const result = await command.run(values, { report, ...services });
-    stdout.write(`${JSON.stringify(result)}\n`);
+    const shown = output ? await saveResult(result, output, save) : result;
+    stdout.write(`${JSON.stringify(shown)}\n`);
     return exitCodes.success;
   } catch (error) {
     if (error.name !== "SkillError") throw error;

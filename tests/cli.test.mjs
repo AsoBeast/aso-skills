@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { resolve } from "node:path";
 import { test } from "node:test";
 import { execute } from "../src/cli.mjs";
 import { SkillError } from "../src/errors.mjs";
@@ -10,10 +11,14 @@ const command = (run) => ({
   run,
 });
 
-const runWith = async (run, argv) => {
+const runWith = async (run, argv, services = {}) => {
   const stdout = collect();
   const stderr = collect();
-  const exitCode = await execute(command(run), argv, { stdout, stderr });
+  const exitCode = await execute(command(run), argv, {
+    stdout,
+    stderr,
+    ...services,
+  });
   return { exitCode, stdout: stdout.text(), stderr: stderr.text() };
 };
 
@@ -31,6 +36,78 @@ test("prints the usage for --help without running", async () => {
   const result = await runWith(() => assert.fail(), ["--help"]);
   assert.equal(result.exitCode, 0);
   assert.match(result.stdout, /^Usage: /);
+  assert.match(result.stdout, /--output/);
+});
+
+test("lists --output before the example in the usage", async () => {
+  const stdout = collect();
+  const usage =
+    "Usage: node greet.mjs\n  --name  Who\n\nExample: node greet.mjs";
+  await execute({ usage, options: {}, run: () => ({}) }, ["--help"], {
+    stdout,
+    stderr: collect(),
+  });
+  assert.match(
+    stdout.text(),
+    /Who\n {2}--output .*\n\nExample: node greet\.mjs\n$/,
+  );
+});
+
+test("saves a long result to a file and prints only where it went", async () => {
+  const saved = [];
+  const save = async (path, text) => saved.push({ path, text });
+  const result = await runWith(
+    ({ name }) => ({ hello: name, list: [1, 2] }),
+    ["--name", "Ada", "--output", "result.json"],
+    { save },
+  );
+  const [{ path, text }] = saved;
+  assert.equal(result.exitCode, 0);
+  assert.deepEqual(JSON.parse(text), { hello: "Ada", list: [1, 2] });
+  assert.ok(text.split("\n").length > 4);
+  assert.equal(path, resolve("result.json"));
+  assert.deepEqual(JSON.parse(result.stdout), {
+    savedTo: path,
+    characters: text.length,
+  });
+});
+
+test("saves nothing when the command fails", async () => {
+  const saved = [];
+  const result = await runWith(
+    () => {
+      throw new SkillError("rate_limited", "Wait a minute.");
+    },
+    ["--output", "result.json"],
+    { save: async (path) => saved.push(path) },
+  );
+  assert.equal(result.exitCode, 1);
+  assert.deepEqual(saved, []);
+});
+
+test("reports a file it could not write", async () => {
+  const result = await runWith(
+    () => ({}),
+    ["--output", "missing/result.json"],
+    {
+      save: async () => {
+        throw new Error("ENOENT");
+      },
+    },
+  );
+  assert.equal(result.exitCode, 1);
+  assert.equal(JSON.parse(result.stderr).error.code, "output_failed");
+  assert.equal(result.stdout, "");
+});
+
+test("does not pass its own options on to the command", async () => {
+  const seen = [];
+  await runWith(
+    (values) => seen.push(...Object.keys(values)),
+    ["--name", "Ada", "--output", "result.json"],
+    { save: async () => {} },
+  );
+  assert.deepEqual(seen, ["name"]);
 });
 
 test("exits with 2 for unknown options, stray words and usage errors", async () => {

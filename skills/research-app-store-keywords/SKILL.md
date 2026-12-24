@@ -25,7 +25,7 @@ node scripts/research-keywords.mjs --keywords "habit tracker,routine planner" --
 
 ## Read the result
 
-`competition.level` comes from the 10 apps in front:
+`competition.level` comes from the 10 apps in front. The app you pass with `--app` is left out, so the level describes its rivals:
 
 | Level     | Rule                                                          |
 | --------- | ------------------------------------------------------------- |

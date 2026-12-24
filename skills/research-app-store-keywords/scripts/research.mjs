@@ -66,6 +66,8 @@ const measureCompetition = (keyword, apps, now) => {
   return { level: isUnclear ? "unclear" : levelOf(evidence), ...evidence };
 };
 
+const otherApps = (apps, app) =>
+  app ? apps.filter(({ id }) => id !== app.id) : apps;
 const toResult = (search, app, now) => {
   if (search.failure) return uncheckedResult(search);
   const { keyword, apps } = search;
@@ -74,7 +76,7 @@ const toResult = (search, app, now) => {
     status: "checked",
     ...(app && { position: positionOf(apps, app.id) }),
     resultCount: apps.length,
-    competition: measureCompetition(keyword, apps, now),
+    competition: measureCompetition(keyword, otherApps(apps, app), now),
     topApps: apps
       .slice(0, topAppsCount)
       .map(({ name, ratingCount }) => ({ name, ratingCount })),

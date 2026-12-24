@@ -25,6 +25,10 @@ node scripts/audit-listing.mjs --app 324684580 --keyword "music player" --countr
 
 This takes the first 5 other apps for one keyword and adds `keyword.position`, the place of the audited app, or `null` when it is not in the results.
 
+- `keyword.resultCount: 0` means that the search came back empty, so pick another keyword.
+- `keyword.isLooseMatch: true` means that none of the top 10 apps shows the keyword in its name or description. They may not be competitors, so say that and ask for a keyword people would type.
+- `keyword.error` means that the search failed while the audit itself worked. Report the audit and offer to compare again later.
+
 ## Read the result
 
 - `score` weighs name, screenshots, ratings, description and freshness. It measures how complete the page is, not how the app ranks or converts.
