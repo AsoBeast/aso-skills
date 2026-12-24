@@ -45,11 +45,11 @@ const trademarkSigns = /[™®]/g;
 const welcomeOpening = /^welcome to\b/i;
 const formatting = /[\n•‣▪·]/;
 const callToAction =
-  /(?:^|[.!?:•*-])\s*(?:download|try(?! to\b)|get started|sign up|start (?:now|today|free)|join|subscribe|install|upgrade|get the app)\b|\b(?:download|try|join|subscribe|install|start)(?: it)? (?:now|today)\b/im;
+  /(?:^|[.!?:•*]|-\s)\s*(?:download|try(?! to\b)|get started|sign up|start (?:now|today|free)|join|subscribe|install|upgrade|get the app)\b|\b(?:download|try|join|subscribe|install|start)(?: it)? (?:now|today)\b/im;
 const praise =
   /\b(?:awards?|awarded|award-winning|(?:trusted|loved) by|featured (?:in|by|on)|as seen (?:in|on)|(?:top|best|highest)[- ]rated|app of the (?:day|week|year)|editors['’]? choice|number one)\b|#1\b/i;
 const audienceSize =
-  /(?:\b(?:millions|thousands|(?:one|\d[\d,.]*) ?(?:million|thousand|billion|[km]\b))|\d[\d,.]*\+|\b\d{1,3}(?:,\d{3})+)(?: [\w'’-]+){0,4}? (?:users|players|people|customers|members|fans|families|downloads|ratings|reviews)\b/i;
+  /(?:\b(?:millions|thousands|(?:one|\d[\d,.]*) ?(?:million|thousand|billion|[km]\b))|\d[\d,.]*\+|\b\d{1,3}(?:,\d{3})+)(?: (?!for\b|with\b)[\w'’-]+){0,4}? (?:users|players|people|customers|members|fans|families|downloads|ratings|reviews)\b/i;
 const socialProof = new RegExp(`${praise.source}|${audienceSize.source}`, "i");
 const genericReleaseNotes =
   /^(bug fixes|bug fixes and (performance )?improvements|minor (bug fixes|improvements)|performance improvements)[.!\s]*$/i;

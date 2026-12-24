@@ -250,6 +250,8 @@ test("counts only claims about other people as social proof", () => {
     "Your trusted loan app",
     "Press record to start",
     "A game for 2 players",
+    "Works with 50+ templates for families",
+    "10k steps with friends and people",
   ];
   const statusOf = (text) =>
     checkOf({ description: `${english}\n${text}.` }, "descriptionSocialProof")
@@ -263,11 +265,13 @@ test("counts only an invitation as a call to action", () => {
     "Download the free app",
     "GET STARTED FREE: smart lists",
     "• Try the first week",
+    "- Join the beta",
     "Open the door and join today",
   ];
   const otherText = [
     "It does not sell, install or activate profiles",
     "PRO is free to download and play",
+    "You may need to re-install the app",
     "Free, with an optional upgrade to do more",
   ];
   const statusOf = (text) =>
