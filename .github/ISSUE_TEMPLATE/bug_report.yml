@@ -28,7 +28,6 @@ body:
     attributes:
       label: What you asked or ran
       description: The question to your assistant, or the command with its options. A public app ID helps us reproduce it.
-      render: shell
     validations:
       required: true
   - type: textarea

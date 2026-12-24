@@ -15,7 +15,7 @@ Look for the AsoBeast MCP tools, such as `list_apps` and `compare_rankings`. Whe
 
 ## Steps
 
-Call `list_apps` for the app id. Agree on the market, as a lowercase code such as `us`, and two days: one before the drop and one after it. Without dates, compare today with 7 days ago. Dates are UTC and written as `YYYY-MM-DD`.
+Call `list_apps` for the app id. An app tracked in both stores is two entries, so ask which store when the name fits both. Agree on the market, as a lowercase code such as `us`, and two days: one before the drop and one after it. Without dates, compare today with 7 days ago. Dates are UTC and written as `YYYY-MM-DD`.
 
 Work in this order, because each step can end the search:
 
@@ -23,7 +23,7 @@ Work in this order, because each step can end the search:
 2. **How big is it?** `compare_rankings(appId, from, to, country)` names the keywords that entered or left the top 10 and those that started or stopped ranking. It leaves out every other move, such as 1 to 9 or 25 to 46. `ranking_history(appId, from, to)` holds all of them: keep the points of this `country`, compare the first and the last, pick the 5 largest falls and read the day each one moved.
 3. **Did the whole market move?** `peer_comparison(appId, from, to, country)` puts the app next to the apps it shares results with. When `own.change` is clearly negative and `pool.change` is near 0, the fall is the app's own. When both fell, the results of that market moved.
 4. **Did the app change?** `changes_timeline(appId, days, country)` lists listing changes, `list_annotations(appId)` holds what the team noted, and `change_impact(appId, days, country)` measures what followed each change. `ratings_history(appId, from, to)` returns `points` with `ratingAvg` per day for the home market only, which shows whether the rating fell in the same days. Fewer than two points cannot show that. `app_actions(appId)` may already list the drop with its evidence.
-5. **Did others move up?** `serp_snapshot(keywordId, date)` for the worst 3 keywords, with the day each one moved from step 2, shows who passed the app. It holds the top 50, so it cannot show that for a keyword where the app ranks lower. `movement`, `previous` and `exits` compare with the check before it, named in `comparedTo`, so today's snapshot hides an older drop. `alert_events(appId, since)` lists what competitors did, for the last 30 days at most.
+5. **Did others move up?** `serp_snapshot(keywordId, date)` for the 3 largest falls that started inside the top 50, with the day each one moved from step 2, shows who passed the app. It holds the top 50, so it cannot show that for a keyword where the app ranked lower. `movement`, `previous` and `exits` compare with the check before it, named in `comparedTo`, so today's snapshot hides an older drop. `alert_events(appId, since)` lists what competitors did, for the last 30 days at most.
 6. **Does the listing still hold the keyword?** `keyword_breakdown(appId, keywordId)` shows which words of the keyword are in which field.
 
 ## Read the numbers

@@ -27,15 +27,15 @@ To update the plugin later, run `claude plugin update aso-skills@asobeast`.
 
 ### Seven skills that need no API key
 
-| Skill                                                             | Ask, for example                                                 | Data                                           |
-| ----------------------------------------------------------------- | ---------------------------------------------------------------- | ---------------------------------------------- |
-| [check-app-store-rankings](skills/check-app-store-rankings)       | "Where does my app rank for habit tracker in Germany?"           | Apple's public Search API                      |
-| [research-app-store-keywords](skills/research-app-store-keywords) | "Find keywords a new meditation app can still win."              | Apple's public Search API                      |
-| [audit-app-store-listing](skills/audit-app-store-listing)         | "Audit my App Store page and compare it with the apps above me." | Apple's public Lookup and Search API           |
-| [analyze-app-store-reviews](skills/analyze-app-store-reviews)     | "What do people complain about since the last update?"           | Apple's public review feed                     |
-| [localize-app-store-listing](skills/localize-app-store-listing)   | "Which languages should I add to my listing next?"               | Apple's public Lookup API and language table   |
-| [write-app-store-metadata](skills/write-app-store-metadata)       | "Write a name, subtitle and keyword field for my app."           | Your draft, checked offline                    |
-| [plan-app-store-test](skills/plan-app-store-test)                 | "Do I have enough traffic to test new screenshots?"              | Your App Analytics numbers, calculated offline |
+| Skill                                                             | Ask, for example                                                           | Data                                           |
+| ----------------------------------------------------------------- | -------------------------------------------------------------------------- | ---------------------------------------------- |
+| [check-app-store-rankings](skills/check-app-store-rankings)       | "Where does my app rank for habit tracker in Germany?"                     | Apple's public Search API                      |
+| [research-app-store-keywords](skills/research-app-store-keywords) | "Find keywords a new meditation app can still win."                        | Apple's public Search API                      |
+| [audit-app-store-listing](skills/audit-app-store-listing)         | "Audit my App Store page and compare it with the top apps for my keyword." | Apple's public Lookup and Search API           |
+| [analyze-app-store-reviews](skills/analyze-app-store-reviews)     | "What do people complain about since the last update?"                     | Apple's public review feed                     |
+| [localize-app-store-listing](skills/localize-app-store-listing)   | "Which languages should I add to my listing next?"                         | Apple's public Lookup API and language table   |
+| [write-app-store-metadata](skills/write-app-store-metadata)       | "Write a name, subtitle and keyword field for my app."                     | Your draft, checked offline                    |
+| [plan-app-store-test](skills/plan-app-store-test)                 | "Do I have enough traffic to test new screenshots?"                        | Your App Analytics numbers, calculated offline |
 
 ### Five skills for an AsoBeast workspace
 
@@ -97,7 +97,8 @@ These limits apply to the seven skills that need no account. They were checked o
 Every script prints JSON, explains its options with `--help` and saves a long result to a file with `--output`. Clone the repository and run them from its root:
 
 ```bash
-git clone https://github.com/AsoBeast/aso-skills && cd aso-skills
+git clone https://github.com/AsoBeast/aso-skills
+cd aso-skills
 node skills/check-app-store-rankings/scripts/check-rankings.mjs --app 324684580 --keywords "music player,podcasts" --country us
 node skills/research-app-store-keywords/scripts/research-keywords.mjs --keywords "habit tracker,routine planner" --country us
 node skills/audit-app-store-listing/scripts/audit-listing.mjs --app 324684580 --keyword "music player"

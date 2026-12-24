@@ -15,14 +15,14 @@ Look for the AsoBeast MCP tools, such as `list_apps` and `list_keywords`. When t
 
 ## Steps
 
-1. Call `list_apps` for the app id. Agree on one market, as a lowercase code such as `us`, because the same phrase in two countries is two tracked keywords.
+1. Call `list_apps` for the app id. An app tracked in both stores is two entries, so ask which store when the name fits both. Agree on one market, as a lowercase code such as `us`, because the same phrase in two countries is two tracked keywords.
 2. `list_keywords(appId, country)` is what the app tracks now.
 3. Collect candidates, cheapest source first:
    - `keyword_discoveries(appId, country, state: "ranked")` lists phrases the app already ranks for without tracking them. Then ask for `state: "opportunity"`.
    - `keyword_suggestions(appId, strategy, country)` with `competitors`, `reviews` and `metadata`. These read stored data.
    - The strategies `search`, `similar`, `developer` and `competitorSearch` ask the live store and spend an hourly allowance on hosted plans. Use one only when the list is still thin.
 4. Drop phrases that do not describe the app, repeat a tracked one or name a competitor's brand. Keep at most 15.
-5. For an App Store app, read `app_localizations(appId)` and then `listing_targets(appId, localization)` for each localization this market reads. Its slots are phrases the owner chose, so never propose to stop one.
+5. For an App Store app, `market_keyword_fields(appId, country)` lists the localizations this market reads. Read `listing_targets(appId, localization)` for each one. Its slots are phrases the owner chose, so never propose to stop one.
 6. Look for keywords to stop, using the rules below.
 7. Show both tables and wait for a yes. Then call `track_keywords(appId, keywords, country)` with up to 50 phrases, and `untrack_keyword(appId, keywordId)` once per keyword.
 8. After adding, `app_run_status(appId)` shows when the first checks are in. Read the new positions after that.
@@ -41,7 +41,7 @@ A weak position alone is no reason. A keyword at 80 with a rising trend in `rece
 
 ## Read the numbers
 
-- `traffic` (popularity) and `difficulty` run from 0 to 10. `volume` and `opportunity` run from 0 to 100. Name the scale.
+- `traffic` (popularity) and `difficulty` run from 0 to 10. `volume` and `opportunity` run from 0 to 100, and so do `popularity` and `difficulty` in `listing_targets`. Name the scale.
 - Popularity is an estimate unless `scoreProvenance.source` is `APPLE_ADS_POPULARITY`. It is not a number of searches. With `scoreOutdated: true`, say that the score is old.
 - `keywordClass` is detected from names, so it can be wrong. A competitor called "Habit Tracker" turns that phrase into `competitorBrand`. Judge by the meaning.
 - `keyword_suggestions` returns phrases without scores or positions. They appear after tracking starts.
