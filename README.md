@@ -24,13 +24,13 @@ The installer asks which skills you want and which assistant you use. It support
 
 ### Skills for an AsoBeast workspace
 
-| Skill                                                               | Ask, for example                                  | Can change, after your yes |
-| ------------------------------------------------------------------- | ------------------------------------------------- | -------------------------- |
-| [review-asobeast-week](skills/review-asobeast-week)                 | "What changed this week, and what do I do next?"  | Status of actions          |
-| [explain-asobeast-rank-drop](skills/explain-asobeast-rank-drop)     | "Why did my rankings drop on Tuesday?"            | Nothing                    |
-| [curate-asobeast-keywords](skills/curate-asobeast-keywords)         | "Clean up my keywords and suggest better ones."   | Tracked keywords           |
-| [plan-asobeast-listing-update](skills/plan-asobeast-listing-update) | "Plan my next title, subtitle and keyword field." | Notes on the charts        |
-| [compare-asobeast-competitors](skills/compare-asobeast-competitors) | "Why does this competitor rank above me?"         | Tracked competitors        |
+| Skill                                                               | Ask, for example                                  | Can change, after your yes                       |
+| ------------------------------------------------------------------- | ------------------------------------------------- | ------------------------------------------------ |
+| [review-asobeast-week](skills/review-asobeast-week)                 | "What changed this week, and what do I do next?"  | Status of actions, and other changes you ask for |
+| [explain-asobeast-rank-drop](skills/explain-asobeast-rank-drop)     | "Why did my rankings drop on Tuesday?"            | Nothing                                          |
+| [curate-asobeast-keywords](skills/curate-asobeast-keywords)         | "Clean up my keywords and suggest better ones."   | Tracked keywords                                 |
+| [plan-asobeast-listing-update](skills/plan-asobeast-listing-update) | "Plan my next title, subtitle and keyword field." | Notes on the charts                              |
+| [compare-asobeast-competitors](skills/compare-asobeast-competitors) | "Why does this competitor rank above me?"         | Tracked competitors                              |
 
 ## Example: check keyword rankings
 

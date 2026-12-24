@@ -21,7 +21,7 @@ node scripts/research-keywords.mjs --keywords "habit tracker,routine planner" --
 
 `--app` is optional and adds the app's position. A keyword takes about 3 seconds, so allow the command at least three minutes for 30 keywords and never run two at once. For more than 20 keywords, add `--output` with a file in a temporary folder and read that file, because the result is too long to print whole.
 
-4. Look at `nameIdeas`, the phrases that at least three apps in these results use in their names. Drop brand names, pick the relevant ones and run a second round with them.
+4. Look at `nameIdeas`, the phrases that at least three apps in these results use in their names. It holds only words in Latin, Cyrillic or Greek letters. Drop brand names, pick the relevant ones and run a second round with them.
 
 ## Read the result
 
@@ -32,7 +32,7 @@ node scripts/research-keywords.mjs --keywords "habit tracker,routine planner" --
 | `open`    | At least 3 of them have under 1,000 ratings                   |
 | `strong`  | None has under 1,000 ratings and the median is 10,000 or more |
 | `mixed`   | Everything in between                                         |
-| `unclear` | No results, or none of the 10 mentions the keyword            |
+| `unclear` | No results, or none of the 10 mentions a word of the keyword  |
 
 When the first app is named exactly like the keyword and `appsWithKeywordInName` is 1 or 2, people are probably searching for that app. Skip the keyword even when the level is `open`, unless that app is yours.
 

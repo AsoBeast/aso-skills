@@ -22,7 +22,7 @@ Drafts the three fields App Store search reads and checks them against Apple's g
 node scripts/check-metadata.mjs --name "Habit Garden: Daily Tracker" --subtitle "Build routines that stick" --keywords "streak,planner,mood" --categories "Productivity" --developer "Garden Labs" --targets "habit tracker,routine planner" --locale en-US
 ```
 
-4. Fix every issue and run it again until `issues` is empty or you can explain what is left. Spend free keyword characters on words from `missingWords`.
+4. Fix every issue and run it again until `issues` is empty or you can explain what is left. Spend free keyword characters on words from `missingWords`. In Chinese, Japanese or Korean, a single character there is often a piece of a longer word, so add the whole word.
 5. Offer two or three versions of the name and subtitle, and say which phrases each one covers. Check every version with the script before you show it.
 6. When important phrases do not fit, mention that Apple lets a custom product page appear in search for keywords assigned to it.
 
