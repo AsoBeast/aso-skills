@@ -141,6 +141,17 @@ test("keeps a country when only one of its languages finds no app", async () => 
   ]);
 });
 
+test("names the rate limit when no country could be read", async () => {
+  const answer = (url) =>
+    url.searchParams.get("country") === "jp"
+      ? appleResults([])
+      : new Response("", { status: 429 });
+  await assert.rejects(
+    run({ countries: "jp,us" }, answer),
+    (error) => error.code === "rate_limited",
+  );
+});
+
 test("stops asking once Apple limits requests", async () => {
   let answered = false;
   const { result, urls } = await run({ countries: "ch,jp" }, () => {

@@ -100,6 +100,11 @@ const readCountries = async (client, { reference, countries, report }) => {
   return readingsByCountry;
 };
 
+const mainError = (readings) => {
+  const errors = readings.map(({ error }) => error);
+  return errors.find(({ code }) => code !== notFound) ?? errors[0];
+};
+
 const toResult = ([country, readings]) =>
   readings[0].error?.code === notFound
     ? { country, status: "not_sold" }
@@ -135,7 +140,7 @@ export const localizationsCommand = {
     });
     const readings = [...readingsByCountry.values()].flat();
     const app = readings.find((reading) => reading.app)?.app;
-    if (!app) throw readings[0].error;
+    if (!app) throw mainError(readings);
     const results = [...readingsByCountry].map(toResult);
     return {
       app: {
