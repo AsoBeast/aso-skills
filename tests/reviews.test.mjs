@@ -259,6 +259,14 @@ test("leaves out words that say nothing about the app", async () => {
   assert.deepEqual(terms, ["reminders"]);
 });
 
+test("counts informal English without articles", async () => {
+  const text = "Fun game but why is there an ad after each level";
+  const { result } = await run({}, () =>
+    feedOf([1, 2, 3].map((id) => rated(id, 2, "2.1", text))),
+  );
+  assert.ok(result.commonTerms.some(({ term }) => term === "level"));
+});
+
 test("ignores other languages among English reviews", async () => {
   const english = "The sync with your calendar is broken and that is sad";
   const french = "Le calendrier est cassé depuis la dernière mise à jour";

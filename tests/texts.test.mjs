@@ -56,6 +56,7 @@ test("flags a price in an event, which App Review rejects", () => {
     "Day 5 of 30",
     "Run 21.0975 km",
     "Beat level 4.2",
+    "Euro 2028 predictions",
     "Meet the Zeuro 5",
   ]) {
     assert.deepEqual(rulesOf({ "event-short": text }), [], text);

@@ -11,11 +11,11 @@ const limits = {
 };
 const eventField = /^event-/;
 const currencies =
-  "USD|EUR|GBP|CHF|JPY|CNY|INR|CAD|AUD|BRL|MXN|PLN|CZK|SEK|NOK|DKK|zł|Kč|kr|dollars?|euros?";
+  "USD|EUR|GBP|CHF|JPY|CNY|INR|CAD|AUD|BRL|MXN|PLN|CZK|SEK|NOK|DKK|zł|Kč|kr";
 const price = new RegExp(
   [
     String.raw`\p{Sc}\s?\.?\d`,
-    String.raw`\d\s?(?:[\p{Sc}円元원]|(?:${currencies})(?![\p{L}\p{N}]))`,
+    String.raw`\d\s?(?:[\p{Sc}円元원]|(?:${currencies}|dollars?|euros?)(?![\p{L}\p{N}]))`,
     String.raw`(?<![\p{L}\p{N}])(?:${currencies})\s?\d`,
     String.raw`\d[.,]\d9(?!\d)`,
   ].join("|"),

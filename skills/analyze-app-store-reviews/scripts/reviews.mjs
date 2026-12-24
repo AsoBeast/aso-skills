@@ -1,7 +1,7 @@
 import { parseAppReference } from "./lib/apple.mjs";
 import { usageError } from "./lib/errors.mjs";
 import { parseCountry, skippedFailures } from "./lib/keywords.mjs";
-import { isEnglish, phrasesOf, shorten, wordsOf } from "./lib/words.mjs";
+import { isFiller, phrasesOf, shorten, wordsOf } from "./lib/words.mjs";
 
 const maxPages = 10;
 const defaultPages = 4;
@@ -13,6 +13,7 @@ const shownVersions = 10;
 const minReviewsPerTerm = 3;
 const maxTerms = 20;
 const minTellingWords = 8;
+const englishFillerShare = 0.25;
 const emptyWords = new Set(
   `
   absolutely actually almost also always amazing another anything awesome
@@ -125,6 +126,11 @@ const countTerms = (reviews, ignoredWords) => {
   return [...counts.values()];
 };
 
+const isEnglish = (review) => {
+  const words = wordsOf(fullText(review));
+  return words.filter(isFiller).length >= words.length * englishFillerShare;
+};
+
 const findEnglish = (reviews) => {
   const isShort = (review) =>
     wordsOf(fullText(review)).length < minTellingWords;
@@ -132,7 +138,7 @@ const findEnglish = (reviews) => {
     reviews.filter(isShort),
     reviews.filter((review) => !isShort(review)),
   ];
-  const english = long.filter((review) => isEnglish(fullText(review)));
+  const english = long.filter(isEnglish);
   return english.length * 2 > long.length ? [...short, ...english] : [];
 };
 
