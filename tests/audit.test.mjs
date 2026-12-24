@@ -199,3 +199,80 @@ test("stops asking about competitors once Apple limits requests", async () => {
     ],
   );
 });
+
+const english = "This app helps you to plan the day and it is made for you.";
+
+test("reads the whole first line as the opening", () => {
+  const openings = {
+    "ZEN.COM is a multicurrency account with a card.": "good",
+    "1.1.1.1 w/ WARP makes your Internet more private.": "good",
+    "Keep your books. Sort your tax.": "good",
+    "Tutorials\n\nAlign the camera with the moon and wait.": "improve",
+    "Welcome to our app, the best place for your notes.": "fix",
+  };
+  for (const [description, status] of Object.entries(openings)) {
+    assert.equal(
+      checkOf({ description }, "descriptionOpening").status,
+      status,
+      description,
+    );
+  }
+});
+
+test("shortens a long opening in the detail", () => {
+  const { detail } = checkOf(
+    { description: "word ".repeat(200) },
+    "descriptionOpening",
+  );
+  assert.ok(detail.length < 150);
+  assert.ok(detail.endsWith("…"));
+});
+
+test("counts only claims about other people as social proof", () => {
+  const claims = [
+    "Trusted by over 100 million people",
+    "Our community of more than 2 million Hello Vino app users",
+    "With over one million downloads",
+    "Loved by millions of players",
+    "Join over 78 million users",
+    "Abel has been featured in Men's Health",
+    "An award-winning editor",
+    "The #1 habit app",
+    "20,000+ ratings",
+    "Apple Design Award winner",
+  ];
+  const otherText = [
+    "Tap on View Cart to review your order",
+    "Our team reviews reported content",
+    "Over 10+ quality settings",
+    "Easy for new users",
+    "A full featured client",
+    "Your trusted loan app",
+    "Press record to start",
+    "A game for 2 players",
+  ];
+  const statusOf = (text) =>
+    checkOf({ description: `${english}\n${text}.` }, "descriptionSocialProof")
+      .status;
+  for (const text of claims) assert.equal(statusOf(text), "good", text);
+  for (const text of otherText) assert.equal(statusOf(text), "improve", text);
+});
+
+test("counts only an invitation as a call to action", () => {
+  const invitations = [
+    "Download the free app",
+    "GET STARTED FREE: smart lists",
+    "• Try the first week",
+    "Open the door and join today",
+  ];
+  const otherText = [
+    "It does not sell, install or activate profiles",
+    "PRO is free to download and play",
+    "Free, with an optional upgrade to do more",
+  ];
+  const statusOf = (text) =>
+    checkOf({ description: `${english}\n${text}.` }, "descriptionCallToAction")
+      .status;
+  for (const text of invitations) assert.equal(statusOf(text), "good", text);
+  for (const text of otherText) assert.equal(statusOf(text), "improve", text);
+});

@@ -16,6 +16,7 @@ const maxRating = 5;
 const ratingCountRange = { min: 10, max: 100_000 };
 const releaseNotesMinBytes = 40;
 const openingMinBytes = 25;
+const shownOpeningChars = 100;
 const dayMs = 24 * 60 * 60 * 1000;
 const fullScore = 10;
 const missingPatternScore = 4;
@@ -41,13 +42,15 @@ const languageBands = [
 ];
 
 const trademarkSigns = /[™®]/g;
-const sentenceEnd = /[.!?。！？\n]/;
 const welcomeOpening = /^welcome to\b/i;
 const formatting = /[\n•‣▪·]/;
 const callToAction =
-  /\b(download|try|get started|sign up|start now|start today|start free|join|subscribe|install|upgrade|get the app)\b/i;
-const socialProof =
-  /(\b(million|users|downloads|awarded?|featured|rated|press|trusted|loved by|reviews?)\b|#1|number one|\d[\d,.]*\+)/i;
+  /(?:^|[.!?:•*-])\s*(?:download|try|get started|sign up|start (?:now|today|free)|join|subscribe|install|upgrade|get the app)\b|\b(?:download|try|join|subscribe|install|start)(?: it)? (?:now|today)\b/im;
+const praise =
+  /\b(?:awards?|awarded|award-winning|(?:trusted|loved) by|featured (?:in|by|on)|as seen (?:in|on)|(?:top|best|highest)[- ]rated|app of the (?:day|week|year)|editors['’]? choice|number one)\b|#1\b/i;
+const audienceSize =
+  /(?:\b(?:millions|thousands|(?:one|\d[\d,.]*) ?(?:million|thousand|billion|[km]\b))|\d[\d,.]*\+|\b\d{1,3}(?:,\d{3})+)(?: [\w'’-]+){0,4}? (?:users|players|people|customers|members|fans|families|downloads|ratings|reviews)\b/i;
+const socialProof = new RegExp(`${praise.source}|${audienceSize.source}`, "i");
 const genericReleaseNotes =
   /^(bug fixes|bug fixes and (performance )?improvements|minor (bug fixes|improvements)|performance improvements)[.!\s]*$/i;
 
@@ -81,6 +84,13 @@ const ratingCountScore = (count) => {
   if (count === 0) return 0;
   const { min, max } = ratingCountRange;
   return (Math.log10(count / min) / Math.log10(max / min)) * fullScore;
+};
+
+const shorten = (text) => {
+  const characters = [...text];
+  return characters.length > shownOpeningChars
+    ? `${characters.slice(0, shownOpeningChars).join("").trimEnd()}…`
+    : text;
 };
 
 const openingScore = (description, opening) => {
@@ -149,13 +159,15 @@ export const checks = [
     id: "descriptionOpening",
     factor: "description",
     weight: 2,
-    fix: "Say what the app does for people in one full first sentence, because only the opening shows before they tap more.",
+    fix: "Say what the app does for people in the first line, because only the opening shows before they tap more.",
     measure: ({ description }) => {
       const text = description.trim();
-      const opening = text.split(sentenceEnd, 1)[0].trim();
+      const opening = text.split("\n", 1)[0].trim();
       return {
         score: openingScore(text, opening),
-        detail: text ? `Opens with: ${opening}` : "The description is empty",
+        detail: text
+          ? `Opens with: ${shorten(opening)}`
+          : "The description is empty",
       };
     },
   },
@@ -177,7 +189,7 @@ export const checks = [
     fix: "Mention an award, a press quote or a user count that can be verified.",
     measure: englishPatternCheck(
       socialProof,
-      "Mentions ratings, users, awards or press",
+      "Mentions users, ratings, awards or press",
       "No ratings, user numbers, awards or press found",
     ),
   },
