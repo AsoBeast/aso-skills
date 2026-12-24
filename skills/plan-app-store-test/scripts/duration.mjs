@@ -11,7 +11,7 @@ import {
 
 const maxDays = 90;
 const power = 0.8;
-const wholeNumber = /^(\d+)$/;
+const wholeNumber = /^(\d{1,12})$/;
 const percent = /^(\d+(?:\.\d+)?)\s*%?$/;
 
 const usage = `Usage: node estimate-duration.mjs --daily-impressions <number> --conversion-rate <percent> --lift <percent> [--treatments <number>] [--treatment-share <percent>]

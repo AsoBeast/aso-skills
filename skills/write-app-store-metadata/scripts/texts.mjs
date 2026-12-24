@@ -17,7 +17,7 @@ const price = new RegExp(
     String.raw`\p{Sc}\s?\.?\d`,
     String.raw`\d\s?(?:[\p{Sc}円元원]|(?:${currencies}|dollars?|euros?)(?![\p{L}\p{N}]))`,
     String.raw`(?<![\p{L}\p{N}])(?:${currencies})\s?\d`,
-    String.raw`\d[.,]\d9(?!\d)`,
+    String.raw`\b(?:only|just|for|at|costs?|pay|price)\s\d+[.,]\d{2}(?!\d)`,
   ].join("|"),
   "iu",
 );

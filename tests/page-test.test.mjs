@@ -97,6 +97,7 @@ test("rejects plans that make no sense", () => {
     { "daily-impressions": "2.000" },
     { "daily-impressions": "2,000" },
     { "daily-impressions": "0x10" },
+    { "daily-impressions": "9".repeat(320) },
     { "conversion-rate": "1e-320" },
     { "conversion-rate": "3,5" },
     { "treatment-share": "" },

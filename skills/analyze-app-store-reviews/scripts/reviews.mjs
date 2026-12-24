@@ -13,7 +13,7 @@ const shownVersions = 10;
 const minReviewsPerTerm = 3;
 const maxTerms = 20;
 const minTellingWords = 8;
-const englishFillerShare = 0.25;
+const englishFillerShare = 0.2;
 const emptyWords = new Set(
   `
   absolutely actually almost also always amazing another anything awesome

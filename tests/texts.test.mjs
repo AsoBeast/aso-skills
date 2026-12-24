@@ -40,6 +40,7 @@ test("flags a price in an event, which App Review rejects", () => {
     "Za 20 zł",
     "¥500 pass",
     "Join for only 4.99",
+    "Entry costs 4.50",
     "Only 4,99 now",
     "PLN 20 off",
     "Pay CHF 5",
@@ -57,6 +58,8 @@ test("flags a price in an event, which App Review rejects", () => {
     "Run 21.0975 km",
     "Beat level 4.2",
     "Euro 2028 predictions",
+    "Beat 3.99 seconds",
+    "Run 1.59 km today",
     "Meet the Zeuro 5",
   ]) {
     assert.deepEqual(rulesOf({ "event-short": text }), [], text);
