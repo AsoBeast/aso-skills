@@ -24,4 +24,8 @@ test("refuses a page it cannot read", () => {
     () => parseToolReference(readTable.replaceAll(" Parameters |", "")),
     /Unexpected columns for list_apps/,
   );
+  assert.throws(
+    () => parseToolReference(readTable.replace("free \\|", "free |")),
+    /Unexpected columns for list_apps/,
+  );
 });

@@ -55,6 +55,8 @@ Do this only when the person asks. Name the action and its new status and wait f
 
 Put the reason in `note`. The team sees it under the name of the token's owner. `reason` goes only with `DISMISSED`.
 
+The same rule holds for any other change, such as a keyword or a competitor: name it and wait for a yes.
+
 ## When a call fails
 
 Report the tool and its message, finish the parts that worked and mark the rest as missing. When `set_action_status` is missing, the token can only read, so say which action to close in AsoBeast. After a rate limit, wait before the next call.

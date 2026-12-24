@@ -56,7 +56,7 @@ Every script prints JSON and explains its options with `--help`.
 
 ## Who makes this
 
-The skills come from the makers of [AsoBeast](https://github.com/AsoBeast/asobeast), an open-source ASO tool that checks your keywords every day and keeps the history. The skills are free, run on your machine and send requests only to Apple. Your assistant reads what they print, including review texts. The AsoBeast skills talk only to the instance you connect. To let them read but never change anything, connect a token without write access.
+The skills come from the makers of [AsoBeast](https://github.com/AsoBeast/asobeast), an open-source ASO tool that checks your keywords every day and keeps the history. The skills are free and run on your machine. The first seven send requests only to Apple, and the AsoBeast skills talk only to the instance you connect. Your assistant reads what they return, including review texts. To let them read but never change anything, connect a token without write access.
 
 ## Contributing
 

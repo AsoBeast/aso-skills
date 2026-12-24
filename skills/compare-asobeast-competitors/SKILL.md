@@ -22,7 +22,7 @@ Look for the AsoBeast MCP tools, such as `list_apps` and `competitor_analysis`. 
    - `lead`: keywords to protect.
 3. `keyword_comparison(appId, onlyGaps: true)` puts the positions side by side for the keywords where the app is absent or below 30 while a competitor is in the top 10.
 4. For the 3 keywords that matter most, `keyword_breakdown(appId, keywordId)` shows which field holds each word for the app and for every competitor.
-5. For the share of the top 10 over time, `peer_comparison(appId, country)` compares one market.
+5. For the share of the top 10 over time, `peer_comparison(appId, country)` compares one market. `status: "thin"` means too few keywords for a share, so leave the share out.
 
 ## Choose competitors
 
