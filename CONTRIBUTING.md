@@ -15,6 +15,10 @@ npm run check
 
 Edit `src/`, never `lib/`, then run `npm run sync`. `npm run check` fails when a copy is out of date.
 
+## AsoBeast skills
+
+Skills with `asobeast` in their name call the AsoBeast MCP server. Write a call as `tool(parameter, other: "value")`. `npm test` checks each one against `tests/fixtures/asobeast-tools.json`, a copy of the [published tool list](https://docs.asobeast.com/mcp/tools). A weekly job fails when that list changes. Then run `npm run sync:asobeast` and `npm test`.
+
 ## Rules
 
 - No comments in code. Names and small functions explain it.

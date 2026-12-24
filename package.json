@@ -10,6 +10,7 @@
   },
   "scripts": {
     "sync": "node tools/sync.mjs",
+    "sync:asobeast": "node tools/asobeast-tools.mjs",
     "test": "node --test",
     "check": "node tools/sync.mjs --check && eslint . && prettier --check .",
     "fix": "eslint --fix . && prettier --write ."

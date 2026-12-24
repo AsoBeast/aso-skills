@@ -1,0 +1,280 @@
+{
+  "list_apps": { "required": [], "optional": [], "writes": false },
+  "get_app": {
+    "required": ["appId"],
+    "optional": ["country"],
+    "writes": false
+  },
+  "app_summary": {
+    "required": ["appId"],
+    "optional": ["country"],
+    "writes": false
+  },
+  "app_run_status": { "required": ["appId"], "optional": [], "writes": false },
+  "daily_runs": { "required": [], "optional": ["from", "to"], "writes": false },
+  "workspace_checklist": { "required": [], "optional": [], "writes": false },
+  "portfolio": { "required": [], "optional": [], "writes": false },
+  "market_suggestions": {
+    "required": ["appId"],
+    "optional": [],
+    "writes": false
+  },
+  "list_keywords": {
+    "required": ["appId"],
+    "optional": ["sort", "country"],
+    "writes": false
+  },
+  "keyword_suggestions": {
+    "required": ["appId", "strategy"],
+    "optional": ["limit", "country"],
+    "writes": false
+  },
+  "keyword_comparison": {
+    "required": ["appId"],
+    "optional": ["onlyGaps"],
+    "writes": false
+  },
+  "keyword_breakdown": {
+    "required": ["appId", "keywordId"],
+    "optional": [],
+    "writes": false
+  },
+  "keyword_discoveries": {
+    "required": ["appId"],
+    "optional": ["country", "state", "limit"],
+    "writes": false
+  },
+  "keyword_fields": { "required": ["appId"], "optional": [], "writes": false },
+  "app_localizations": {
+    "required": ["appId"],
+    "optional": [],
+    "writes": false
+  },
+  "listing_targets": {
+    "required": ["appId", "localization"],
+    "optional": [],
+    "writes": false
+  },
+  "market_keyword_fields": {
+    "required": ["appId"],
+    "optional": ["country"],
+    "writes": false
+  },
+  "list_keyword_inspections": {
+    "required": [],
+    "optional": ["keyword", "store", "country", "limit"],
+    "writes": false
+  },
+  "get_keyword_inspection": {
+    "required": ["inspectionId"],
+    "optional": [],
+    "writes": false
+  },
+  "list_competitors": {
+    "required": ["appId"],
+    "optional": [],
+    "writes": false
+  },
+  "competitor_analysis": {
+    "required": ["appId"],
+    "optional": [],
+    "writes": false
+  },
+  "competitor_suggestions": {
+    "required": ["appId"],
+    "optional": [],
+    "writes": false
+  },
+  "shelf_presence": { "required": ["appId"], "optional": [], "writes": false },
+  "competitors_since_yesterday": {
+    "required": ["appId"],
+    "optional": [],
+    "writes": false
+  },
+  "top_chart": {
+    "required": ["store", "country", "collection", "genre", "device"],
+    "optional": ["date", "compare"],
+    "writes": false
+  },
+  "chart_genres": { "required": ["store"], "optional": [], "writes": false },
+  "list_annotations": {
+    "required": ["appId"],
+    "optional": [],
+    "writes": false
+  },
+  "ranking_history": {
+    "required": ["appId"],
+    "optional": ["keywordIds", "from", "to"],
+    "writes": false
+  },
+  "serp_snapshot": {
+    "required": ["keywordId"],
+    "optional": ["date"],
+    "writes": false
+  },
+  "serp_movers": {
+    "required": ["appId"],
+    "optional": ["days"],
+    "writes": false
+  },
+  "visibility_history": {
+    "required": ["appId"],
+    "optional": ["from", "to", "country", "compare"],
+    "writes": false
+  },
+  "rank_distribution_history": {
+    "required": ["appId"],
+    "optional": ["from", "to", "country"],
+    "writes": false
+  },
+  "compare_rankings": {
+    "required": ["appId"],
+    "optional": ["from", "to", "country"],
+    "writes": false
+  },
+  "ratings_history": {
+    "required": ["appId"],
+    "optional": ["from", "to"],
+    "writes": false
+  },
+  "app_audit": { "required": ["appId"], "optional": [], "writes": false },
+  "audit_history": {
+    "required": ["appId"],
+    "optional": ["from", "to"],
+    "writes": false
+  },
+  "metadata_audit": {
+    "required": ["appId"],
+    "optional": ["country", "localization"],
+    "writes": false
+  },
+  "list_reviews": {
+    "required": ["appId"],
+    "optional": ["score", "version", "replyState", "from", "sort", "limit"],
+    "writes": false
+  },
+  "review_themes": {
+    "required": ["appId"],
+    "optional": ["score", "version", "from", "replyState", "sort", "compare"],
+    "writes": false
+  },
+  "workspace_reviews": {
+    "required": [],
+    "optional": [
+      "appId",
+      "store",
+      "folderId",
+      "score",
+      "from",
+      "replyState",
+      "sort",
+      "cursor",
+      "limit"
+    ],
+    "writes": false
+  },
+  "changes_timeline": {
+    "required": ["appId"],
+    "optional": ["days", "country"],
+    "writes": false
+  },
+  "change_impact": {
+    "required": ["appId"],
+    "optional": ["days", "country"],
+    "writes": false
+  },
+  "alert_events": {
+    "required": [],
+    "optional": ["appId", "type", "since", "cursor", "limit"],
+    "writes": false
+  },
+  "category_ranks": {
+    "required": ["appId"],
+    "optional": ["from", "to"],
+    "writes": false
+  },
+  "funnel_spikes": {
+    "required": ["appId"],
+    "optional": ["days", "country"],
+    "writes": false
+  },
+  "peer_comparison": {
+    "required": ["appId"],
+    "optional": ["from", "to", "country"],
+    "writes": false
+  },
+  "list_actions": {
+    "required": [],
+    "optional": [
+      "status",
+      "priority",
+      "rule",
+      "category",
+      "appId",
+      "country",
+      "store",
+      "limit"
+    ],
+    "writes": false
+  },
+  "app_actions": {
+    "required": ["appId"],
+    "optional": [
+      "status",
+      "priority",
+      "rule",
+      "category",
+      "country",
+      "store",
+      "limit"
+    ],
+    "writes": false
+  },
+  "actions_summary": { "required": [], "optional": [], "writes": false },
+  "get_action": { "required": ["actionId"], "optional": [], "writes": false },
+  "actions_activity": {
+    "required": [],
+    "optional": ["days", "appId", "country", "store"],
+    "writes": false
+  },
+  "track_keywords": {
+    "required": ["appId", "keywords"],
+    "optional": ["country"],
+    "writes": true
+  },
+  "untrack_keyword": {
+    "required": ["appId", "keywordId"],
+    "optional": [],
+    "writes": true
+  },
+  "add_competitor": {
+    "required": ["appId", "url"],
+    "optional": [],
+    "writes": true
+  },
+  "remove_competitor": {
+    "required": ["appId", "competitorId"],
+    "optional": [],
+    "writes": true
+  },
+  "set_action_status": {
+    "required": ["actionId", "status"],
+    "optional": ["snoozedUntil", "reason", "note"],
+    "writes": true
+  },
+  "add_annotation": {
+    "required": ["appId", "date", "label"],
+    "optional": ["market", "tag"],
+    "writes": true
+  },
+  "delete_annotation": {
+    "required": ["appId", "annotationId"],
+    "optional": [],
+    "writes": true
+  },
+  "inspect_keyword": {
+    "required": ["keyword", "store", "country"],
+    "optional": [],
+    "writes": true
+  }
+}
