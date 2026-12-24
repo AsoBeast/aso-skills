@@ -216,6 +216,21 @@ test("counts the reviews behind each common term", async () => {
   assert.equal(terms.has("habit"), false);
 });
 
+test("keeps a word that more reviews use than its longer phrase", async () => {
+  const { result } = await run({}, () =>
+    feedOf([
+      rated(1, 1, "2.1", "The home screen widget of this habit app is broken"),
+      rated(2, 2, "2.1", "Your habit widget on the home screen widget page"),
+      rated(3, 5, "2.1", "I love the habit list and the home screen widget"),
+      rated(4, 5, "2.1", "The widget is great and that is it"),
+    ]),
+  );
+  const terms = new Map(result.commonTerms.map((term) => [term.term, term]));
+  assert.equal(terms.get("widget").reviews, 4);
+  assert.equal(terms.get("screen widget").reviews, 3);
+  assert.equal(terms.has("habit"), false);
+});
+
 test("leaves common terms out for text that is not English", async () => {
   const text = "Der Kalender ist kaputt und zeigt nichts an";
   const { result } = await run({}, () =>

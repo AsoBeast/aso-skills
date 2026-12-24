@@ -38,6 +38,13 @@ test("sizes an even test like the textbook formula", () => {
   assert.equal(result.fitsIn90Days, true);
 });
 
+test("counts the larger original page when the split is uneven", () => {
+  const result = plan({ "treatment-share": "20" });
+  const variance = (0.05 * 0.95) / 4 + 0.06 * 0.94;
+  const expected = ((1.6449 + 0.8416) ** 2 * variance) / 0.01 ** 2;
+  assert.ok(Math.abs(result.impressionsNeeded.eachTreatment - expected) < 10);
+});
+
 test("says when a test cannot finish within Apple's 90 days", () => {
   const result = plan({ "daily-impressions": "50", lift: "5" });
   assert.equal(result.fitsIn90Days, false);

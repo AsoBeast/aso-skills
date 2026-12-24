@@ -100,13 +100,14 @@ test("takes the country from the link and falls back to us", async () => {
 });
 
 test("reports a country where the app is not sold and checks the others", async () => {
-  const { result } = await run({ countries: "cn,jp,CN" }, (url) =>
+  const { result, urls } = await run({ countries: "cn,jp,CN" }, (url) =>
     appleResults(url.searchParams.get("country") === "cn" ? [] : [english]),
   );
   assert.deepEqual(result.countries[0], { country: "cn", status: "not_sold" });
   assert.equal(result.countries[1].status, "checked");
   assert.equal(result.countries.length, 2);
   assert.equal(result.complete, true);
+  assert.equal(urls.length, 4);
 });
 
 test("fails when no country sells the app", async () => {
@@ -141,7 +142,7 @@ test("keeps a country when only one of its languages finds no app", async () => 
 
 test("stops asking once Apple limits requests", async () => {
   let answered = false;
-  const { result, urls } = await run({ countries: "jp,ch" }, () => {
+  const { result, urls } = await run({ countries: "ch,jp" }, () => {
     if (answered) return jsonResponse({}, 403);
     answered = true;
     return appleResults([english]);
@@ -149,7 +150,7 @@ test("stops asking once Apple limits requests", async () => {
   assert.equal(urls.length, 3);
   assert.equal(result.complete, false);
   assert.deepEqual(result.countries[1], {
-    country: "ch",
+    country: "jp",
     status: "not_checked",
     reason: "rate_limited",
   });
