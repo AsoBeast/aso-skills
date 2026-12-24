@@ -1,7 +1,12 @@
 import { checks, factorWeights } from "./checks.mjs";
 import { parseAppReference } from "./lib/apple.mjs";
 import { usageError } from "./lib/errors.mjs";
-import { parseCountry, positionOf } from "./lib/keywords.mjs";
+import {
+  isLooseMatch,
+  parseCountry,
+  positionOf,
+  skippedFailures,
+} from "./lib/keywords.mjs";
 import { countChars, parseTerms } from "./lib/words.mjs";
 
 const maxCompetitors = 5;
@@ -127,15 +132,29 @@ const auditCompetitors = async (references, app, { report, ...services }) => {
   return audited;
 };
 
-const auditTopApps = async (keyword, app, { client, country, now }) => {
-  const { id, isIpadOnly } = app;
-  const apps = await client.search(keyword, country, { isIpadOnly });
+const searchOrError = async (keyword, { isIpadOnly }, { client, country }) => {
+  try {
+    return { apps: await client.search(keyword, country, { isIpadOnly }) };
+  } catch (error) {
+    if (!skippedFailures.has(error.code)) throw error;
+    const { code, message } = error;
+    return { error: { code, message } };
+  }
+};
+const auditTopApps = async (keyword, app, services) => {
+  const { apps, error } = await searchOrError(keyword, app, services);
+  if (error) return { keyword: { text: keyword, error }, competitors: [] };
   return {
-    keyword: { text: keyword, position: positionOf(apps, id) },
+    keyword: {
+      text: keyword,
+      position: positionOf(apps, app.id),
+      resultCount: apps.length,
+      isLooseMatch: isLooseMatch(keyword, apps),
+    },
     competitors: apps
-      .filter((competitor) => competitor.id !== id)
+      .filter((competitor) => competitor.id !== app.id)
       .slice(0, maxCompetitors)
-      .map((competitor) => summarizeCompetitor(competitor, now)),
+      .map((competitor) => summarizeCompetitor(competitor, services.now)),
   };
 };
 

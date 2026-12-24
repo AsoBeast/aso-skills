@@ -10,7 +10,7 @@ import {
   topAppsCount,
   uncheckedResult,
 } from "./lib/keywords.mjs";
-import { phrasesOf, wordsOf } from "./lib/words.mjs";
+import { isAlphabetic, phrasesOf, wordsOf } from "./lib/words.mjs";
 
 const smallAppRatings = 1000;
 const openSmallApps = 3;
@@ -66,6 +66,8 @@ const measureCompetition = (keyword, apps, now) => {
   return { level: isUnclear ? "unclear" : levelOf(evidence), ...evidence };
 };
 
+const otherApps = (apps, app) =>
+  app ? apps.filter(({ id }) => id !== app.id) : apps;
 const toResult = (search, app, now) => {
   if (search.failure) return uncheckedResult(search);
   const { keyword, apps } = search;
@@ -74,7 +76,7 @@ const toResult = (search, app, now) => {
     status: "checked",
     ...(app && { position: positionOf(apps, app.id) }),
     resultCount: apps.length,
-    competition: measureCompetition(keyword, apps, now),
+    competition: measureCompetition(keyword, otherApps(apps, app), now),
     topApps: apps
       .slice(0, topAppsCount)
       .map(({ name, ratingCount }) => ({ name, ratingCount })),
@@ -95,6 +97,7 @@ const findNameIdeas = (searches, keywords, ownId) => {
     const phrases = name
       .split(namePartBreak)
       .flatMap(phrasesOf)
+      .filter((words) => words.every(isAlphabetic))
       .filter((words) => !words.every((word) => knownWords.has(word)))
       .map((words) => words.join(" "));
     for (const phrase of new Set(phrases)) {

@@ -13,6 +13,7 @@ import {
 
 const limits = { name: 30, subtitle: 30, keywords: 100 };
 const genericWords = new Set(["game", "games"]);
+const genericEverywhere = new Set(["app", "apps"]);
 const minKeywordChars = 3;
 const separator = ",";
 const everySeparator = new RegExp(termSeparators, "g");
@@ -31,7 +32,8 @@ const messages = {
     "Apple asks for keywords separated by commas. Use , instead of a semicolon, a line break or another comma.",
   extraSpaces: "Apple asks for commas without spaces around them.",
   emptyKeywords: "Two commas in a row, or a comma at either end, add nothing.",
-  tooShort: "Apple asks for keywords longer than two characters.",
+  tooShort:
+    "Apple's help says that each keyword is longer than two characters. Keep it only if App Store Connect accepts it.",
   specialCharacters:
     "Apple advises against special characters unless they are part of the brand.",
   fillerWords: "Apple advises against filler and generic words.",
@@ -75,7 +77,9 @@ const createIssues = () => {
 };
 
 const createLanguageRules = (isEnglishDraft) => ({
-  isFiller: (key) => isEnglishDraft && (isFiller(key) || genericWords.has(key)),
+  isFiller: (key) =>
+    genericEverywhere.has(key) ||
+    (isEnglishDraft && (isFiller(key) || genericWords.has(key))),
   singulars: (key) => (isEnglishDraft ? singularForms(key) : []),
 });
 
@@ -172,10 +176,7 @@ const cleanKeywords = (draft, rules, issues) => {
       kept.set(key, word);
     }
     const keyword = [...kept.values()].join(" ");
-    if (isTooShort(keyword)) {
-      issues.add("keywords", "tooShort", keyword);
-      return "";
-    }
+    if (isTooShort(keyword)) issues.add("keywords", "tooShort", keyword);
     for (const key of kept.keys()) usedKeys.add(key);
     return keyword;
   };

@@ -11,7 +11,7 @@ Every storefront reads a default language and often several more. The United Sta
 
 ## Run it
 
-Get the app as an App Store link, a numeric ID or a bundle ID. Ask which countries matter when the person has not said. From this skill's folder, run:
+Get the app as an App Store link, a numeric ID or a bundle ID. Ask which countries matter when the person has not said. When they do not know, ask where App Analytics shows downloads. Without that, check the home country plus `us,gb,de,fr,es,br,jp,kr` and call it a starting set, not a ranking. From this skill's folder, run:
 
 ```bash
 node scripts/check-localizations.mjs --app 324684580 --countries us,de,jp

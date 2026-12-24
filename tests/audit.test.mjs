@@ -95,6 +95,34 @@ test("counts iPad screenshots for an iPad only app", () => {
   assert.equal(checkOf(ipadOnly, "ipadScreenshots"), undefined);
 });
 
+test("does not judge screenshots that Apple did not return", () => {
+  const none = { screenshots: 0, ipadScreenshots: 0 };
+  const report = auditListing(listing(none), now);
+  assert.equal(checkOf(none, "screenshots"), undefined);
+  assert.ok(report.notMeasured.includes("screenshots"));
+  assert.equal(
+    report.fixes.some(({ id }) => id === "screenshots"),
+    false,
+  );
+});
+
+test("says that the language check counts the app, not the listing", () => {
+  const { fixes } = auditListing(listing({ languages: ["EN"] }), now);
+  assert.match(fixes.find(({ id }) => id === "languages").fix, /app itself/);
+});
+
+test("counts a Chinese, Japanese or Korean character as two for the name length", () => {
+  const japanese = checkOf(
+    { name: "習慣トラッカー毎日の記録と目標" },
+    "nameLength",
+  );
+  const latin = checkOf({ name: "Habit Tracker X" }, "nameLength");
+  assert.equal(japanese.status, "good");
+  assert.match(japanese.detail, /^15 of 30 characters/);
+  assert.notEqual(latin.status, "good");
+  assert.match(latin.detail, /^15 of 30 characters/);
+});
+
 test("flags iPad screenshots missing from a universal app", () => {
   assert.equal(
     checkOf({ ipadScreenshots: 0 }, "ipadScreenshots").status,
@@ -305,7 +333,10 @@ const runKeywordAudit = (values, apps) =>
     {
       client: {
         lookup: async ({ id }) => listing({ id }),
-        search: async () => apps,
+        search: async () => {
+          if (apps instanceof Error) throw apps;
+          return apps;
+        },
       },
       report: () => {},
       now,
@@ -315,7 +346,12 @@ const runKeywordAudit = (values, apps) =>
 test("compares with the first apps in the results for a keyword", async () => {
   const apps = ["7", "1", "2", "3", "4", "5", "6"].map((id) => listing({ id }));
   const result = await runKeywordAudit({ keyword: "habit tracker" }, apps);
-  assert.deepEqual(result.keyword, { text: "habit tracker", position: 2 });
+  assert.deepEqual(result.keyword, {
+    text: "habit tracker",
+    position: 2,
+    resultCount: 7,
+    isLooseMatch: false,
+  });
   assert.deepEqual(
     result.competitors.map(({ app }) => app.id),
     ["7", "2", "3", "4", "5"],
@@ -324,8 +360,45 @@ test("compares with the first apps in the results for a keyword", async () => {
 
 test("says when a keyword has no results to compare with", async () => {
   const result = await runKeywordAudit({ keyword: "zzqqy" }, []);
-  assert.deepEqual(result.keyword, { text: "zzqqy", position: null });
+  assert.deepEqual(result.keyword, {
+    text: "zzqqy",
+    position: null,
+    resultCount: 0,
+    isLooseMatch: false,
+  });
   assert.deepEqual(result.competitors, []);
+});
+
+test("says when the apps for a keyword do not mention it", async () => {
+  const apps = ["7", "8"].map((id) => listing({ id }));
+  const result = await runKeywordAudit({ keyword: "zxqv" }, apps);
+  assert.equal(result.keyword.isLooseMatch, true);
+  assert.equal(result.keyword.resultCount, 2);
+});
+
+test("keeps the audit when the search for the keyword fails", async () => {
+  for (const code of ["rate_limited", "unavailable"]) {
+    const result = await runKeywordAudit(
+      { keyword: "habit" },
+      new SkillError(code, "Apple did not answer."),
+    );
+    assert.equal(result.score > 0, true);
+    assert.deepEqual(result.keyword, {
+      text: "habit",
+      error: { code, message: "Apple did not answer." },
+    });
+    assert.deepEqual(result.competitors, []);
+  }
+});
+
+test("stops when the country of a keyword audit does not exist", async () => {
+  await assert.rejects(
+    runKeywordAudit(
+      { keyword: "habit" },
+      new SkillError("invalid_country", "No such storefront."),
+    ),
+    (error) => error.code === "invalid_country",
+  );
 });
 
 test("rejects two ways to pick competitors and more than one keyword", async () => {

@@ -16,7 +16,7 @@ Look for the AsoBeast MCP tools, such as `list_apps` and `competitor_analysis`. 
 ## Steps
 
 1. Call `list_apps` for the app id, then `list_competitors(appId)`. With no competitors, go to "Choose competitors".
-2. `competitor_analysis(appId)` gives the lists to work from. Read `gaps.coverage` first: it says how many competitors and keywords could be compared.
+2. `competitor_analysis(appId)` gives the lists to work from. Read `gaps.coverage` first: it says how many competitors and keywords could be compared. A market with `compared: 0` has no checked competitor yet, so leave its gap lists out and say that the comparison needs the next daily check.
    - `winnable`: gaps where difficulty is below popularity, or where the best competitor sits low in the top 10.
    - `threats`: a competitor is closing in or has passed the app. With `competitorDelta: 0`, the competitor stood still and the app fell.
    - `lead`: keywords to protect.

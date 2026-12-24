@@ -57,6 +57,15 @@ const genericReleaseNotes =
 const bandScore = (count, bands) =>
   bands.find(({ min }) => count >= min)?.score ?? 0;
 
+const denseScript =
+  /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;
+const denseCharacterWidth = 2;
+const nameWidth = (name) =>
+  [...name.normalize("NFC")].reduce(
+    (width, character) =>
+      width + (denseScript.test(character) ? denseCharacterWidth : 1),
+    0,
+  );
 const nameLengthScore = (characters) => {
   if (characters >= nameFullChars) return fullScore;
   if (characters >= namePartialChars) return 7;
@@ -126,7 +135,7 @@ export const checks = [
     weight: 2,
     fix: "Pair the brand with the phrase people search for, so the spare characters describe the app.",
     measure: ({ name }) => ({
-      score: nameLengthScore(countChars(name)),
+      score: nameLengthScore(nameWidth(name)),
       detail: `${countChars(name)} of ${nameLimit} characters used`,
     }),
   },
@@ -203,10 +212,13 @@ export const checks = [
     factor: "screenshots",
     weight: 2,
     fix: "Show the main benefits in at least 8 screenshots, the strongest first, because the first ones appear in search results.",
-    measure: (listing) => ({
-      score: bandScore(shownScreenshots(listing), screenshotBands),
-      detail: `${shownScreenshots(listing)} of ${maxScreenshots} screenshots`,
-    }),
+    measure: (listing) =>
+      shownScreenshots(listing) > 0
+        ? {
+            score: bandScore(shownScreenshots(listing), screenshotBands),
+            detail: `${shownScreenshots(listing)} of ${maxScreenshots} screenshots`,
+          }
+        : null,
   },
   {
     id: "ipadScreenshots",
@@ -279,7 +291,7 @@ export const checks = [
     id: "languages",
     factor: "freshness",
     weight: 2,
-    fix: "Localize the listing for the countries where the app already sells.",
+    fix: "Add languages to the app itself for the countries where it already has users. This counts the languages of the app, not translations of the listing.",
     measure: ({ languages }) =>
       languages.length > 0
         ? {

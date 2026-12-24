@@ -42,7 +42,7 @@ test("finds every way to waste the keyword field", () => {
       "plurals",
     ]),
   );
-  assert.equal(report.cleanedKeywords, "streak,#fun");
+  assert.equal(report.cleanedKeywords, "streak,ab,#fun");
 });
 
 test("measures limits in characters and warns about bytes", () => {
@@ -152,13 +152,29 @@ test("finds a word repeated inside the name", () => {
   assert.deepEqual(issue.words, ["Habit"]);
 });
 
-test("keeps a short word for the phrase that needs it", () => {
+test("flags a two letter keyword and keeps it", () => {
   const { cleanedKeywords, issues } = check({ keywords: "ai,ai chat,mood" });
-  assert.equal(cleanedKeywords, "ai chat,mood");
+  assert.equal(cleanedKeywords, "ai,chat,mood");
   assert.deepEqual(
     issues.map(({ rule }) => rule),
-    ["tooShort"],
+    ["tooShort", "duplicates"],
   );
+  const [target] = check({ keywords: "tv", targets: ["tv remote"] }).targets;
+  assert.deepEqual(target.missingWords, ["remote"]);
+});
+
+test("treats app as generic in every language", () => {
+  const german = {
+    name: "Haushaltsbuch",
+    keywords: "app,budget",
+    targets: ["haushaltsbuch app"],
+    locale: "de-DE",
+  };
+  assert.equal(check(german).cleanedKeywords, "budget");
+  assert.deepEqual(issueOf(german, "fillerWords").words, ["app"]);
+  const [target] = check({ ...german, keywords: "budget" }).targets;
+  assert.equal(target.isCovered, true);
+  assert.deepEqual(target.ignoredWords, ["app"]);
 });
 
 test("flags generic words inside a phrase without cutting them out", () => {
@@ -189,7 +205,7 @@ test("names the generic words a covered target leaves out", () => {
 
 test("tells apart words that differ only in a closing symbol", () => {
   const fields = { keywords: "c++,c#,c++,#fun,fun" };
-  assert.equal(check(fields).cleanedKeywords, "c++,#fun");
+  assert.equal(check(fields).cleanedKeywords, "c++,c#,#fun");
   assert.deepEqual(issueOf(fields, "tooShort").words, ["c#"]);
   assert.deepEqual(issueOf(fields, "duplicates").words, ["c++", "fun"]);
   const draft = { name: "C++: Learn", keywords: "c#", targets: ["learn c#"] };

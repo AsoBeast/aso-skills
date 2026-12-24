@@ -111,11 +111,39 @@ test("does not join words across punctuation or learn from loose matches", async
   );
 });
 
+test("suggests no pieces of Chinese, Japanese or Korean words", async () => {
+  const { nameIdeas } = await research({
+    習慣: [
+      listed(1, "習慣 ルーティン管理 Planner", 1),
+      listed(2, "習慣 朝のルーティン Planner", 1),
+      listed(3, "習慣 ルーティンタイマー Planner", 1),
+    ],
+  });
+  assert.deepEqual(nameIdeas, [{ phrase: "planner", apps: 3 }]);
+});
+
 test("one small app keeps a keyword out of the strong level", async () => {
   const { results } = await research({
     habit: [...topTen(50_000).slice(1), listed(20, "Habit Tracker", 5)],
   });
   assert.equal(results[0].competition.level, "mixed");
+});
+
+test("measures the competition without the app that asked", async () => {
+  const apps = [
+    ...topTen(50_000).map((app) =>
+      app.id === "3" ? { ...app, ratingCount: 5 } : app,
+    ),
+    listed(20, "Habit Tracker", 50_000),
+  ];
+  const alone = await research({ habit: apps });
+  const asked = await research({ habit: apps }, { app: "3" });
+  assert.equal(alone.results[0].competition.smallApps, 1);
+  assert.equal(alone.results[0].competition.level, "mixed");
+  assert.equal(asked.results[0].competition.smallApps, 0);
+  assert.equal(asked.results[0].competition.level, "strong");
+  assert.equal(asked.results[0].position, 4);
+  assert.equal(asked.results[0].topApps.length, 10);
 });
 
 test("leaves the name of the given app out of the ideas", async () => {
