@@ -276,3 +276,21 @@ test("counts only an invitation as a call to action", () => {
   for (const text of invitations) assert.equal(statusOf(text), "good", text);
   for (const text of otherText) assert.equal(statusOf(text), "improve", text);
 });
+
+test("does not call every sentence with try a call to action", () => {
+  for (const text of ["Try to stay calm", "Do not try to do it by hand"]) {
+    const { status } = checkOf(
+      { description: `${english}\n${text}.` },
+      "descriptionCallToAction",
+    );
+    assert.equal(status, "improve", text);
+  }
+});
+
+test("reads a competitor named twice only once", async () => {
+  const { competitors } = await runAudit(
+    { app: "1", compare: "2,id2" },
+    async ({ id }) => listing({ id }),
+  );
+  assert.equal(competitors.length, 1);
+});

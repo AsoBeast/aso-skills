@@ -210,3 +210,20 @@ test("flags the developer name, which people can already search", () => {
     [],
   );
 });
+
+test("splits a field at other separators and asks for plain commas", () => {
+  const fields = {
+    name: "植物",
+    keywords: "植物、水やり，肥料;花",
+    locale: "ja",
+  };
+  assert.equal(check(fields).cleanedKeywords, "水やり,肥料,花");
+  assert.deepEqual(rulesOf(fields), ["otherSeparators", "alreadyInName"]);
+});
+
+test("refuses a language name in place of its code", () => {
+  assert.throws(
+    () => metadataCommand.run({ name: "Habit", locale: "english" }),
+    (error) => error.code === "usage",
+  );
+});

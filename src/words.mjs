@@ -17,10 +17,23 @@ const stopWords = new Set(
 const segmenter = new Intl.Segmenter("en", { granularity: "word" });
 const nonWordCharacters = /[^\p{L}\p{M}\p{N}]/gu;
 const dottedSmallI = "i\u0307";
-const termSeparators = /[\n,，、;；]+/;
+export const termSeparators = /[\n,，、;；]+/;
 const whitespace = /\s+/g;
 const minPluralLength = 4;
-const englishFillerShare = 0.15;
+const englishShare = 0.03;
+const englishMarkers = new Set([
+  "the",
+  "and",
+  "with",
+  "your",
+  "you",
+  "this",
+  "that",
+  "are",
+  "from",
+]);
+const accents = /[\u0300-\u036f]/g;
+const alphabetic = /[\p{Script=Latin}\p{Script=Cyrillic}\p{Script=Greek}]/u;
 const pluralEndings = [
   { suffix: "ies", singular: "y" },
   { suffix: "es", singular: "" },
@@ -41,6 +54,11 @@ export const countChars = (text) => [...text.normalize("NFC")].length;
 
 export const countBytes = (text) =>
   new TextEncoder().encode(text.normalize("NFC")).length;
+
+export const foldAccents = (text) =>
+  text.normalize("NFD").replace(accents, "").normalize("NFC");
+
+export const isAlphabetic = (text) => alphabetic.test(text);
 
 export const wordKey = (word) =>
   word
@@ -69,8 +87,6 @@ export const singularForms = (key) => {
 
 export const isEnglish = (text) => {
   const words = wordsOf(text);
-  const fillers = words.filter(isFiller);
-  return (
-    words.length > 0 && fillers.length / words.length >= englishFillerShare
-  );
+  const markers = words.filter((word) => englishMarkers.has(word));
+  return words.length > 0 && markers.length / words.length >= englishShare;
 };

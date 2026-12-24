@@ -4,6 +4,7 @@ import {
   contentWords,
   countBytes,
   countChars,
+  foldAccents,
   isEnglish,
   singularForms,
   wordKey,
@@ -56,4 +57,18 @@ test("recognises English prose and rejects German and empty text", () => {
     false,
   );
   assert.equal(isEnglish(""), false);
+});
+
+test("does not take German with short shared words for English", () => {
+  assert.equal(
+    isEnglish(
+      "Alle Pflanzen an einem Ort. Du siehst in der App, was am Morgen zu tun ist, und so vergisst du nie wieder das Gießen.",
+    ),
+    false,
+  );
+});
+
+test("folds accents but keeps Japanese sound marks", () => {
+  assert.equal(foldAccents("Música Ångström"), "Musica Angstrom");
+  assert.equal(foldAccents("が"), "が");
 });

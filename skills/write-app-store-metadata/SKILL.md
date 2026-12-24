@@ -11,7 +11,7 @@ Drafts the three fields App Store search reads and checks them against Apple's g
 
 ## Steps
 
-1. Collect the current name, subtitle, keyword field, categories and developer name, the target phrases in order of importance and the language. Ask for the subtitle and keyword field, because Apple does not publish them.
+1. Collect the brand name, the current name, subtitle, keyword field, categories and developer name, the target phrases in order of importance and the language. Ask for the subtitle and keyword field, because Apple does not publish them.
 2. Draft the fields:
    - **Name, 30 characters:** the brand and the most important phrase, readable as a name.
    - **Subtitle, 30 characters:** the next phrase, written as a benefit for people.
@@ -23,7 +23,7 @@ node scripts/check-metadata.mjs --name "Habit Garden: Daily Tracker" --subtitle 
 ```
 
 4. Fix every issue and run it again until `issues` is empty or you can explain what is left. Spend free keyword characters on words from `missingWords`.
-5. Offer two or three versions of the name and subtitle, and say which phrases each one covers.
+5. Offer two or three versions of the name and subtitle, and say which phrases each one covers. Check every version with the script before you show it.
 6. When important phrases do not fit, mention that Apple lets a custom product page appear in search for keywords assigned to it.
 
 ## Read the result

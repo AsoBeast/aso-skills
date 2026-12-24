@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { SkillError } from "../src/errors.mjs";
 import {
+  isLooseMatch,
   parseCountry,
   parseKeywords,
   searchKeywords,
@@ -89,5 +90,31 @@ test("fails when nothing was checked or the storefront is unknown", async () => 
       country: "zz",
     }),
     (error) => error.code === "invalid_country",
+  );
+});
+
+test("finds a keyword typed without its accents", () => {
+  const apps = [{ name: "Música Offline", description: "Hörbücher" }];
+  for (const keyword of ["musica", "música", "müsica", "horbucher"]) {
+    assert.equal(isLooseMatch(keyword, apps), false, keyword);
+  }
+});
+
+test("does not take filler or a part of another word for the keyword", () => {
+  const apps = [
+    { name: "Start Invoices", description: "Uses your location for a map." },
+  ];
+  for (const keyword of ["cat", "art", "zzqx for a dog"]) {
+    assert.equal(isLooseMatch(keyword, apps), true, keyword);
+  }
+  assert.equal(isLooseMatch("map", apps), false);
+  assert.equal(isLooseMatch("invoice", apps), false);
+  assert.equal(
+    isLooseMatch("習慣", [{ name: "習慣化アプリ", description: "" }]),
+    false,
+  );
+  assert.equal(
+    isLooseMatch("to do", [{ name: "To Do", description: "" }]),
+    false,
   );
 });

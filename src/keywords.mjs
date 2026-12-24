@@ -1,8 +1,15 @@
 import { usageError } from "./errors.mjs";
-import { parseTerms, wordKey, wordsOf } from "./words.mjs";
+import {
+  foldAccents,
+  isAlphabetic,
+  isFiller,
+  parseTerms,
+  wordsOf,
+} from "./words.mjs";
 
 export const topAppsCount = 10;
 const maxKeywords = 30;
+const minPartialMatch = 4;
 const defaultCountry = "us";
 const countryShape = /^[a-z]{2}$/;
 const skippedFailures = new Set([
@@ -79,11 +86,22 @@ export const positionOf = (apps, id) => {
   return index === -1 ? null : index + 1;
 };
 
+export const foldedWords = (text) => wordsOf(foldAccents(text));
+
+const holdsWord = (textWords, word) => {
+  if (!isAlphabetic(word)) return textWords.join("").includes(word);
+  return word.length < minPartialMatch
+    ? textWords.includes(word)
+    : textWords.some((textWord) => textWord.includes(word));
+};
+
 export const isLooseMatch = (keyword, apps) => {
-  const words = wordsOf(keyword);
+  const words = foldedWords(keyword);
+  const distinctive = words.filter((word) => !isFiller(word));
+  const needed = distinctive.length > 0 ? distinctive : words;
   const mentionsKeyword = ({ name, description }) => {
-    const text = wordKey(`${name}${description}`);
-    return words.some((word) => text.includes(word));
+    const textWords = foldedWords(`${name}\n${description}`);
+    return needed.some((word) => holdsWord(textWords, word));
   };
   return apps.length > 0 && !apps.slice(0, topAppsCount).some(mentionsKeyword);
 };

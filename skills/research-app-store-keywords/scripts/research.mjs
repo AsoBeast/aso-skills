@@ -1,5 +1,6 @@
 import { parseAppReference } from "./lib/apple.mjs";
 import {
+  foldedWords,
   isComplete,
   isLooseMatch,
   parseCountry,
@@ -47,9 +48,9 @@ const levelOf = ({ smallApps, medianRatings }) => {
 
 const measureCompetition = (keyword, apps, now) => {
   const topApps = apps.slice(0, topAppsCount);
-  const keywordWords = wordsOf(keyword);
+  const keywordWords = foldedWords(keyword);
   const hasKeywordInName = ({ name }) => {
-    const nameWords = new Set(wordsOf(name));
+    const nameWords = new Set(foldedWords(name));
     return keywordWords.every((word) => nameWords.has(word));
   };
   const isNew = ({ releasedAt }) =>

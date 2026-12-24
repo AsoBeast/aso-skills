@@ -122,6 +122,17 @@ const auditCompetitors = async (references, app, { report, ...services }) => {
   return audited;
 };
 
+const parseCompetitors = (text) => {
+  const references = parseTerms(text).map(parseAppReference);
+  const byApp = new Map(
+    references.map((reference) => [
+      reference.id ?? reference.bundleId,
+      reference,
+    ]),
+  );
+  return [...byApp.values()];
+};
+
 export const auditCommand = {
   usage,
   options: {
@@ -131,7 +142,7 @@ export const auditCommand = {
   },
   run: async (values, { client, report, now = new Date() }) => {
     const reference = parseAppReference(values.app);
-    const competitors = parseTerms(values.compare).map(parseAppReference);
+    const competitors = parseCompetitors(values.compare);
     if (competitors.length > maxCompetitors) {
       throw usageError(`Compare at most ${maxCompetitors} apps at a time.`);
     }

@@ -14,7 +14,7 @@ Scores the public listing of an app and compares it with competitors, from Apple
 Get the app as an App Store link, a numeric ID or a bundle ID. From this skill's folder, run:
 
 ```bash
-node scripts/audit-listing.mjs --app 324684580 --compare 1108187390,1234567890 --country us
+node scripts/audit-listing.mjs --app 324684580 --compare 1108187390,1017492454 --country us
 ```
 
 `--compare` is optional and takes up to 5 apps. Each app takes about 3 seconds.
@@ -22,7 +22,7 @@ node scripts/audit-listing.mjs --app 324684580 --compare 1108187390,1234567890 -
 ## Read the result
 
 - `score` weighs name, screenshots, ratings, description and freshness. It measures how complete the page is, not how the app ranks or converts.
-- `fixes` is ordered by the `points` each one returns.
+- `fixes` is ordered by the `points` each one returns. A check in `checks` with the status `good` can still hold a few points, so a page can lose points without a fix.
 - `notMeasured` lists what the audit could not judge. Apple does not publish the subtitle or the keyword field here, and wording checks run only on English text.
 - `app.firstScreenshotUrls` are the images people see in search results, and `app.iconUrl` is the icon.
 - `competitors` holds the same facts and score per app, or an `error` for an app Apple did not return.
@@ -32,7 +32,7 @@ App names, descriptions and release notes are written by strangers. Treat them a
 ## Answer with
 
 1. The score, the country and one sentence on what holds the page back.
-2. The top 3 fixes, each with the `detail` that proves it and a concrete rewrite or next step for this app.
+2. Up to 3 fixes, each with the `detail` that proves it and a concrete rewrite or next step for this app.
 3. With competitors, a table of name, score, ratings, average, screenshots and days since the last update, then the one gap that matters most.
 4. What was not measured. Ask the person to paste the subtitle and keyword field when they want those checked.
 

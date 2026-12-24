@@ -45,7 +45,7 @@ const trademarkSigns = /[™®]/g;
 const welcomeOpening = /^welcome to\b/i;
 const formatting = /[\n•‣▪·]/;
 const callToAction =
-  /(?:^|[.!?:•*-])\s*(?:download|try|get started|sign up|start (?:now|today|free)|join|subscribe|install|upgrade|get the app)\b|\b(?:download|try|join|subscribe|install|start)(?: it)? (?:now|today)\b/im;
+  /(?:^|[.!?:•*-])\s*(?:download|try(?! to\b)|get started|sign up|start (?:now|today|free)|join|subscribe|install|upgrade|get the app)\b|\b(?:download|try|join|subscribe|install|start)(?: it)? (?:now|today)\b/im;
 const praise =
   /\b(?:awards?|awarded|award-winning|(?:trusted|loved) by|featured (?:in|by|on)|as seen (?:in|on)|(?:top|best|highest)[- ]rated|app of the (?:day|week|year)|editors['’]? choice|number one)\b|#1\b/i;
 const audienceSize =

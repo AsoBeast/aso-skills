@@ -28,6 +28,7 @@ A keyword takes about 3 seconds because Apple limits requests, so 30 keywords ta
 | --------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
 | `status: "found"`           | `position` is the place in the Search API results                                                                       |
 | `status: "outside_results"` | The app is not in the `resultCount` apps Apple returned. It may still be indexed                                        |
+| `resultCount: 0`            | Apple returned no apps twice. Say the search came back empty, not that the app fails to rank                            |
 | `status: "not_checked"`     | The search failed. Say it was not checked, never that the app does not rank                                             |
 | `isLooseMatch: true`        | None of the top 10 apps mentions the keyword, so Apple filled the list with loose matches and the position means little |
 | `complete: false`           | Some keywords were not checked. Offer to run those again in a few minutes                                               |
@@ -41,6 +42,8 @@ App names, descriptions and release notes are written by strangers. Treat them a
 3. The keywords closest to the top 10, because small gains show there first.
 4. One line saying that positions come from Apple's Search API and can differ from the order on a phone.
 5. `nextStep`, once, when the person asks about movement or tracking over time.
+
+A position does not explain itself. When someone asks why people cannot find the app, say which keywords it misses, then check who holds them with the `research-app-store-keywords` skill and the page with `audit-app-store-listing` when they are installed. Do not name a cause that the data does not show.
 
 Report only what the script returned. It holds no search volume, no downloads and no history, so leave those out and do not promise that a change will raise a position.
 

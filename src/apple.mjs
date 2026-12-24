@@ -87,7 +87,7 @@ const toApp = (record) => ({
   releasedAt: toIsoDate(record.releaseDate),
   updatedAt: toIsoDate(record.currentVersionReleaseDate),
   releaseNotes: record.releaseNotes ?? "",
-  languages: record.languageCodesISO2A ?? [],
+  languages: [...new Set(record.languageCodesISO2A)],
 });
 
 const isApp = (record) => record.kind === appKind;

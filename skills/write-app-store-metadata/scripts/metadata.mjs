@@ -2,9 +2,11 @@ import { usageError } from "./lib/errors.mjs";
 import {
   countBytes,
   countChars,
+  isAlphabetic,
   isFiller,
   parseTerms,
   singularForms,
+  termSeparators,
   wordKey,
   wordsOf,
 } from "./lib/words.mjs";
@@ -13,16 +15,20 @@ const limits = { name: 30, subtitle: 30, keywords: 100 };
 const genericWords = new Set(["game", "games"]);
 const minKeywordChars = 3;
 const separator = ",";
+const everySeparator = new RegExp(termSeparators, "g");
 const wastedSpace = /\s,|,\s|^\s|\s$|\s{2}/;
 const wordBreak = /\s+/;
 const specialCharacter = /[^\p{L}\p{M}\p{N}]/u;
 const closingSymbols = /[+#]+(?=[^\p{L}\p{N}]*$)/u;
-const alphabetic = /[\p{Script=Latin}\p{Script=Cyrillic}\p{Script=Greek}]/u;
+const otherSeparator = /[\n，、;；]/;
+const languageCode = /^[a-z]{2,3}$/;
 
 const messages = {
   overLimit: "Longer than Apple allows for this field.",
   overBytes:
     "Within 100 characters but over 100 bytes. Apple's search guide says characters and App Store Connect Help says bytes, so confirm that App Store Connect accepts it.",
+  otherSeparators:
+    "Apple asks for keywords separated by commas. Use , instead of a semicolon, a line break or another comma.",
   extraSpaces: "Apple asks for commas without spaces around them.",
   emptyKeywords: "Two commas in a row, or a comma at either end, add nothing.",
   tooShort: "Apple asks for keywords longer than two characters.",
@@ -126,7 +132,7 @@ const createKeywordRule = (
   const developerKeys = keysOf(developer);
   const listingKeys = new Set([...nameKeys, ...subtitleKeys, ...categoryKeys]);
   const listingSingulars = new Set([...listingKeys].flatMap(rules.singulars));
-  const fieldKeys = keysOf(keywords.replaceAll(separator, " "));
+  const fieldKeys = keysOf(keywords.replaceAll(everySeparator, " "));
   const isPlural = (key) =>
     listingSingulars.has(key) ||
     rules
@@ -146,7 +152,7 @@ const createKeywordRule = (
 };
 
 const isTooShort = (keyword) =>
-  countChars(keyword) < minKeywordChars && alphabetic.test(keyword);
+  countChars(keyword) < minKeywordChars && isAlphabetic(keyword);
 
 const cleanKeywords = (draft, rules, issues) => {
   const ruleFor = createKeywordRule(draft, rules);
@@ -174,7 +180,7 @@ const cleanKeywords = (draft, rules, issues) => {
     return keyword;
   };
   return draft.keywords
-    .split(separator)
+    .split(termSeparators)
     .map(cleanEntry)
     .filter(Boolean)
     .join(separator);
@@ -182,6 +188,7 @@ const cleanKeywords = (draft, rules, issues) => {
 
 const checkSeparators = (keywords, issues) => {
   if (!keywords.trim()) return;
+  if (otherSeparator.test(keywords)) issues.add("keywords", "otherSeparators");
   if (wastedSpace.test(keywords)) issues.add("keywords", "extraSpaces");
   if (keywords.split(separator).some((entry) => !entry.trim())) {
     issues.add("keywords", "emptyKeywords");
@@ -190,7 +197,7 @@ const checkSeparators = (keywords, issues) => {
 
 const createCoverage = (draft, rules) => {
   const { name, subtitle, keywords, categories, developer } = draft;
-  const keywordText = keywords.replaceAll(separator, " ");
+  const keywordText = keywords.replaceAll(everySeparator, " ");
   const words = [
     ...keysOf(
       [name, subtitle, keywordText, developer, ...categories].join(" "),
@@ -256,14 +263,16 @@ export const checkMetadata = ({
   };
 };
 
-const parseLocale = (locale = "en-US") => {
+const parseLocale = (text = "en-US") => {
   try {
-    return new Intl.Locale(locale).toString();
-  } catch {
-    throw usageError(
-      `"${locale}" is not a language code such as en-US, de-DE or ja.`,
-    );
+    const locale = new Intl.Locale(text);
+    if (languageCode.test(locale.language)) return locale.toString();
+  } catch (error) {
+    if (!(error instanceof RangeError)) throw error;
   }
+  throw usageError(
+    `"${text}" is not a language code such as en-US, de-DE or ja.`,
+  );
 };
 
 export const metadataCommand = {
