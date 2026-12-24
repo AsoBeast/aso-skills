@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/AsoBeast/aso-skills/security/advisories/new
+    about: Report security problems privately, never as a public issue.
+  - name: Question about AsoBeast
+    url: https://github.com/AsoBeast/asobeast/discussions/categories/q-a
+    about: Help with the hosted service, self-hosting or the MCP server.
+  - name: Chat on Discord
+    url: https://asobeast.com/discord
+    about: Talk ASO with other app makers. No promised reply time.
