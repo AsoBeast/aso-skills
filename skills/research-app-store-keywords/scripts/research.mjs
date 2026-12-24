@@ -10,7 +10,7 @@ import {
   topAppsCount,
   uncheckedResult,
 } from "./lib/keywords.mjs";
-import { isFiller, wordsOf } from "./lib/words.mjs";
+import { phrasesOf, wordsOf } from "./lib/words.mjs";
 
 const smallAppRatings = 1000;
 const openSmallApps = 3;
@@ -19,7 +19,6 @@ const yearMs = 365 * 24 * 60 * 60 * 1000;
 const ideaApps = 50;
 const minAppsPerIdea = 3;
 const maxIdeas = 20;
-const minIdeaWordLength = 2;
 const namePartBreak = /[^\p{L}\p{M}\p{N}\s'’]+/u;
 
 const usage = `Usage: node research-keywords.mjs --keywords <list> [--app <app>] [--country <code>]
@@ -80,19 +79,6 @@ const toResult = (search, app, now) => {
       .slice(0, topAppsCount)
       .map(({ name, ratingCount }) => ({ name, ratingCount })),
   };
-};
-
-const isIdeaEdge = (word) =>
-  word.length >= minIdeaWordLength && !isFiller(word);
-
-const phrasesOf = (namePart) => {
-  const words = wordsOf(namePart);
-  const pairs = words
-    .slice(1)
-    .map((word, index) => [words[index], word])
-    .filter((pair) => pair.every(isIdeaEdge));
-  const singles = words.filter(isIdeaEdge).map((word) => [word]);
-  return [...singles, ...pairs];
 };
 
 const findNameIdeas = (searches, keywords, ownId) => {

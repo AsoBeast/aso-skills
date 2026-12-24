@@ -19,7 +19,9 @@ const nonWordCharacters = /[^\p{L}\p{M}\p{N}]/gu;
 const dottedSmallI = "i\u0307";
 export const termSeparators = /[\n,，、;；]+/;
 const whitespace = /\s+/g;
+const shownOpeningChars = 100;
 const minPluralLength = 4;
+const minPhraseWordLength = 2;
 const englishShare = 0.03;
 const englishMarkers = new Set([
   "the",
@@ -52,6 +54,16 @@ export const parseTerms = (text = "") => {
 
 export const countChars = (text) => [...text.normalize("NFC")].length;
 
+export const shorten = (text, maxCharacters) => {
+  const characters = [...text];
+  return characters.length > maxCharacters
+    ? `${characters.slice(0, maxCharacters).join("").trimEnd()}…`
+    : text;
+};
+
+export const openingOf = (text) =>
+  shorten(text.trim().split("\n", 1)[0].trim(), shownOpeningChars);
+
 export const countBytes = (text) =>
   new TextEncoder().encode(text.normalize("NFC")).length;
 
@@ -77,6 +89,19 @@ export const isFiller = (key) => stopWords.has(key);
 
 export const contentWords = (text) =>
   wordsOf(text).filter((word) => !isFiller(word));
+
+const isPhraseWord = (word) =>
+  word.length >= minPhraseWordLength && !isFiller(word);
+
+export const phrasesOf = (text) => {
+  const words = wordsOf(text);
+  const pairs = words
+    .slice(1)
+    .map((word, index) => [words[index], word])
+    .filter((pair) => pair.every(isPhraseWord));
+  const singles = words.filter(isPhraseWord).map((word) => [word]);
+  return [...singles, ...pairs];
+};
 
 export const singularForms = (key) => {
   if (key.length < minPluralLength || key.endsWith("ss")) return [];

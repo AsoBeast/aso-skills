@@ -298,3 +298,45 @@ test("reads a competitor named twice only once", async () => {
   );
   assert.equal(competitors.length, 1);
 });
+
+const runKeywordAudit = (values, apps) =>
+  auditCommand.run(
+    { app: "1", ...values },
+    {
+      client: {
+        lookup: async ({ id }) => listing({ id }),
+        search: async () => apps,
+      },
+      report: () => {},
+      now,
+    },
+  );
+
+test("compares with the first apps in the results for a keyword", async () => {
+  const apps = ["7", "1", "2", "3", "4", "5", "6"].map((id) => listing({ id }));
+  const result = await runKeywordAudit({ keyword: "habit tracker" }, apps);
+  assert.deepEqual(result.keyword, { text: "habit tracker", position: 2 });
+  assert.deepEqual(
+    result.competitors.map(({ app }) => app.id),
+    ["7", "2", "3", "4", "5"],
+  );
+});
+
+test("says when a keyword has no results to compare with", async () => {
+  const result = await runKeywordAudit({ keyword: "zzqqy" }, []);
+  assert.deepEqual(result.keyword, { text: "zzqqy", position: null });
+  assert.deepEqual(result.competitors, []);
+});
+
+test("rejects two ways to pick competitors and more than one keyword", async () => {
+  for (const values of [
+    { compare: "2", keyword: "habit" },
+    { keyword: "habit,mood" },
+    { keyword: "" },
+  ]) {
+    await assert.rejects(
+      runKeywordAudit(values, []),
+      (error) => error.code === "usage" && /--keyword\b/.test(error.message),
+    );
+  }
+});

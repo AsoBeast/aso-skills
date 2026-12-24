@@ -12,7 +12,7 @@ const maxKeywords = 30;
 const minPartialMatch = 4;
 const defaultCountry = "us";
 const countryShape = /^[a-z]{2}$/;
-const skippedFailures = new Set([
+export const skippedFailures = new Set([
   "rate_limited",
   "unavailable",
   "invalid_request",
