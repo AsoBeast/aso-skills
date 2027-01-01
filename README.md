@@ -1,6 +1,6 @@
 # ASO skills for Claude Code, Cursor and Codex
 
-aso-skills is a free, open-source pack of 12 [Agent Skills](https://agentskills.io) for App Store Optimization (ASO). Your AI coding assistant checks keyword rankings, researches keywords, audits a listing and reads reviews for iPhone and iPad apps. Seven skills need no API key and no account. Five more read the ranking history in an [AsoBeast](https://asobeast.com/?utm_source=aso-skills&utm_medium=readme&utm_campaign=skills&utm_content=intro) workspace, hosted or self-hosted.
+aso-skills is a free, open-source pack of 13 [Agent Skills](https://agentskills.io) for App Store Optimization (ASO). Your AI coding assistant checks keyword rankings, researches keywords, audits a listing and reads reviews for iPhone and iPad apps. Seven skills need no API key and no account. Six more read the ranking history in an [AsoBeast](https://asobeast.com/?utm_source=aso-skills&utm_medium=readme&utm_campaign=skills&utm_content=intro) workspace, hosted or self-hosted.
 
 ```bash
 npx skills add AsoBeast/aso-skills
@@ -14,7 +14,7 @@ Then ask your assistant, for example: "Where does my app rank for habit tracker 
 
 [![CI](https://github.com/AsoBeast/aso-skills/actions/workflows/ci.yml/badge.svg)](https://github.com/AsoBeast/aso-skills/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) [![Node.js 22 or newer](https://img.shields.io/badge/node-%3E%3D22-brightgreen.svg)](package.json)
 
-In Claude Code you can install the same 12 skills as a plugin:
+In Claude Code you can install the same 13 skills as a plugin:
 
 ```bash
 claude plugin marketplace add AsoBeast/aso-skills
@@ -23,7 +23,7 @@ claude plugin install aso-skills@asobeast
 
 To update the plugin later, run `claude plugin update aso-skills@asobeast`.
 
-## The 12 ASO skills and what to ask
+## The 13 ASO skills and what to ask
 
 ### Seven skills that need no API key
 
@@ -37,15 +37,16 @@ To update the plugin later, run `claude plugin update aso-skills@asobeast`.
 | [write-app-store-metadata](skills/write-app-store-metadata)       | "Write a name, subtitle and keyword field for my app."                     | Your draft, checked offline                    |
 | [plan-app-store-test](skills/plan-app-store-test)                 | "Do I have enough traffic to test new screenshots?"                        | Your App Analytics numbers, calculated offline |
 
-### Five skills for an AsoBeast workspace
+### Six skills for an AsoBeast workspace
 
-| Skill                                                               | Ask, for example                                  | Can change, after your yes                       |
-| ------------------------------------------------------------------- | ------------------------------------------------- | ------------------------------------------------ |
-| [review-asobeast-week](skills/review-asobeast-week)                 | "What changed this week, and what do I do next?"  | Status of actions, and other changes you ask for |
-| [explain-asobeast-rank-drop](skills/explain-asobeast-rank-drop)     | "Why did my rankings drop on Tuesday?"            | Nothing                                          |
-| [curate-asobeast-keywords](skills/curate-asobeast-keywords)         | "Clean up my keywords and suggest better ones."   | Tracked keywords                                 |
-| [plan-asobeast-listing-update](skills/plan-asobeast-listing-update) | "Plan my next title, subtitle and keyword field." | Notes on the charts                              |
-| [compare-asobeast-competitors](skills/compare-asobeast-competitors) | "Why does this competitor rank above me?"         | Tracked competitors                              |
+| Skill                                                                       | Ask, for example                                              | Can change, after your yes                       |
+| --------------------------------------------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------ |
+| [review-asobeast-week](skills/review-asobeast-week)                         | "What changed this week, and what do I do next?"              | Status of actions, and other changes you ask for |
+| [explain-asobeast-rank-drop](skills/explain-asobeast-rank-drop)             | "Why did my rankings drop on Tuesday?"                        | Nothing                                          |
+| [curate-asobeast-keywords](skills/curate-asobeast-keywords)                 | "Clean up my keywords and suggest better ones."               | Tracked keywords                                 |
+| [plan-asobeast-listing-update](skills/plan-asobeast-listing-update)         | "Plan my next title, subtitle and keyword field."             | Notes on the charts                              |
+| [compare-asobeast-competitors](skills/compare-asobeast-competitors)         | "Why does this competitor rank above me?"                     | Tracked competitors                              |
+| [plan-asobeast-google-play-growth](skills/plan-asobeast-google-play-growth) | "Why do my Google Play installs fall, and what do I do next?" | Nothing                                          |
 
 ## Example: check App Store keyword rankings
 
@@ -109,7 +110,7 @@ Without a terminal, the [free ASO tools](https://asobeast.com/tools?utm_source=a
 
 ## Track keyword rankings every day with AsoBeast
 
-[AsoBeast](https://github.com/AsoBeast/asobeast) is an open-source ASO tool that checks your keywords every day and keeps the history. A workspace adds positions over time, Google Play apps, a popularity estimate and the listing changes of your competitors. The five skills read that history through the AsoBeast [MCP server](https://docs.asobeast.com/mcp/setup).
+[AsoBeast](https://github.com/AsoBeast/asobeast) is an open-source ASO tool that checks your keywords every day and keeps the history. A workspace adds positions over time, Google Play apps, a popularity estimate and the listing changes of your competitors. The six skills read that history through the AsoBeast [MCP server](https://docs.asobeast.com/mcp/setup).
 
 They work the same with the hosted version and with one you [host yourself](https://asobeast.com/self-host?utm_source=aso-skills&utm_medium=readme&utm_campaign=skills&utm_content=self-host). Four of them can change data in the workspace. Each one names the change and waits for your yes. To rule changes out, connect a token without write access.
 
@@ -119,7 +120,7 @@ To use them, start a workspace. The hosted version is [free for 7 days](https://
 
 ### Do I need an API key or a paid ASO tool?
 
-No, not for seven of the twelve skills. They use Apple's public Search API, Lookup API and review feed, or run offline. The five AsoBeast skills need an AsoBeast workspace.
+No, not for seven of the thirteen skills. They use Apple's public Search API, Lookup API and review feed, or run offline. The six AsoBeast skills need an AsoBeast workspace.
 
 ### How do I install the skills in Cursor, Codex or Gemini CLI?
 

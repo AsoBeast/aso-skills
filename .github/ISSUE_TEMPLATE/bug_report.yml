@@ -21,6 +21,7 @@ body:
         - curate-asobeast-keywords
         - plan-asobeast-listing-update
         - compare-asobeast-competitors
+        - plan-asobeast-google-play-growth
     validations:
       required: true
   - type: textarea
